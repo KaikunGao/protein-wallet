@@ -221,7 +221,7 @@ export default function Home() {
         title={todayLabel()}
         right={
           <span className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-ink-500">
-            <Mark className="h-4 w-4 text-ink-900" />
+            <Mark className="h-4 w-4 text-brand-600" />
             蛋白钱包
           </span>
         }
@@ -243,13 +243,13 @@ export default function Home() {
         </section>
       )}
 
-      {/* Hero: one dial for both questions. Outer arc = protein, inner arc = today's money. */}
+      {/* Hero: one dial for both questions. Outer arc = protein, inner arc = today's money. Text on the card is brand-900. */}
       <Wallet className="px-4 pb-4 pt-4" data-testid="hero">
-        <div className="flex items-center justify-between px-1 text-[11px] tracking-[0.14em] text-white/45">
+        <div className="flex items-center justify-between px-1 text-[11px] tracking-[0.14em] text-brand-900/60">
           <span>蛋白质 · 今天</span>
           <span className="flex items-center gap-3">
-            <i className="inline-flex items-center gap-1.5 not-italic"><b className="h-1.5 w-3 rounded-full bg-lume" />蛋白</i>
-            <i className="inline-flex items-center gap-1.5 not-italic"><b className={`h-[3px] w-3 rounded-full ${tb.over > 0 ? "bg-warn-400" : "bg-white/60"}`} />预算</i>
+            <i className="inline-flex items-center gap-1.5 not-italic"><b className="h-1.5 w-3 rounded-full bg-brand-500" />蛋白</i>
+            <i className="inline-flex items-center gap-1.5 not-italic"><b className={`h-[3px] w-3 rounded-full ${tb.over > 0 ? "bg-warn-500" : "bg-brand-900/55"}`} />预算</i>
           </span>
         </div>
 
@@ -258,41 +258,41 @@ export default function Home() {
             <span className="num text-[3.4rem] font-semibold leading-none tracking-tight">
               <CountUp value={Math.round(eatenMid)} />
             </span>
-            <span className="num mt-1.5 text-xs text-white/55">/ {target} g</span>
+            <span className="num mt-1.5 text-xs text-brand-900/60">/ {target} g</span>
           </Gauge>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="wallet-pane px-3 py-3 text-center">
-            <p className="text-[11px] tracking-wide text-white/50">蛋白质</p>
+            <p className="text-[11px] tracking-wide text-brand-900/60">蛋白质</p>
             <p className="num mt-1 text-[1.15rem] font-semibold leading-tight">
               {deficit > 0 ? <>还差 <CountUp value={Math.round(deficit)} /> g</> : <>已到目标 +{Math.round(-deficit)} g</>}
             </p>
-            <p className="num mt-1 text-[11px] text-white/50">
+            <p className="num mt-1 text-[11px] text-brand-900/60">
               已吃 {Math.round(eaten.low)}–{Math.round(eaten.high)} g
             </p>
           </div>
           <div className="wallet-pane px-3 py-3 text-center" data-testid="budget-card">
-            <p className="text-[11px] tracking-wide text-white/50">今天预算</p>
-            <p className={`num mt-1 text-[1.15rem] font-semibold leading-tight ${tb.over > 0 ? "text-warn-400" : ""}`} data-testid="budget-today">
+            <p className="text-[11px] tracking-wide text-brand-900/60">今天预算</p>
+            <p className={`num mt-1 text-[1.15rem] font-semibold leading-tight ${tb.over > 0 ? "text-warn-700" : ""}`} data-testid="budget-today">
               {tb.over > 0 ? `花超 ${money(tb.over)}` : <>还剩 <CountUp value={tb.left} format={money} /></>}
             </p>
-            <p className="num mt-1 text-[11px] text-white/50">
+            <p className="num mt-1 text-[11px] text-brand-900/60">
               {money(tb.spent)} / {money(tb.allowance)}
             </p>
           </div>
         </div>
 
-        <p className="num mt-3 text-center text-[11px] text-white/45" data-testid="budget-week">
+        <p className="num mt-3 text-center text-[11px] text-brand-900/60" data-testid="budget-week">
           每天 {money(tb.base)} · 本周 {money(weekSpent)} / {money(budget)}
           {budgetLeft < 0 ? ` · 超出 ${money(-budgetLeft)}` : ""}
         </p>
         {tb.allowance < tb.base && (
-          <p className="num mt-0.5 text-center text-[11px] text-white/45" data-testid="budget-reduced">
+          <p className="num mt-0.5 text-center text-[11px] text-brand-900/60" data-testid="budget-reduced">
             本周前面花超了,今天按 {money(tb.allowance)} 算
           </p>
         )}
-        <p className="mt-3 border-t border-white/10 px-1 pt-3 text-center text-[13px] leading-relaxed text-white/80" data-testid="advice">
+        <p className="mt-3 border-t border-brand-900/10 px-1 pt-3 text-center text-[13px] leading-relaxed text-brand-900/80" data-testid="advice">
           {adviceSentence(deficit, tb.left, cur, overLine)}
         </p>
       </Wallet>
@@ -364,14 +364,14 @@ export default function Home() {
             {whey && (
               <button
                 onClick={scoop}
-                className="card press flex w-[46%] min-w-[9.5rem] shrink-0 snap-start flex-col items-start gap-1 p-3.5 text-left ring-1 ring-ink-900/70"
+                className="card press flex w-[46%] min-w-[9.5rem] shrink-0 snap-start flex-col items-start gap-1 p-3.5 text-left ring-1 ring-brand-600/70"
                 data-testid="whey-chip"
               >
                 <span className="line-clamp-1 text-sm font-semibold">{whey.name || "蛋白粉"} 1 勺</span>
                 <span className="num text-[11px] leading-snug text-ink-500">
                   标签 · 蛋白 {whey.protein_g} g{perScoop != null ? ` · ${money(perScoop)}` : ""}
                 </span>
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-ink-900 px-2.5 py-1 text-[11px] font-medium text-white">
+                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-[11px] font-medium text-white">
                   <IconPlus className="h-3 w-3" />记一勺{scoopsToday > 0 ? ` · 今天 ${scoopsToday} 勺` : ""}
                 </span>
               </button>
@@ -480,7 +480,7 @@ function Rank({ n }: { n: number }) {
   return (
     <span
       className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-        n === 1 ? "bg-ink-900 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
+        n === 1 ? "bg-brand-600 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
       }`}
     >
       {n}

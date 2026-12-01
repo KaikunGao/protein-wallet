@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="stage">
           <p className="stage-note stage-note--tl" aria-hidden>
             <span className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink-900">
-              <Mark className="h-5 w-5" />
+              <Mark className="h-5 w-5 text-brand-600" />
               蛋白钱包
             </span>
             <span className="mt-1 block">每一块钱换到多少克蛋白质</span>

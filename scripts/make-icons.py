@@ -1,4 +1,4 @@
-"""Draws the 蛋白钱包 app icon: the hero's gauge (an arc and a point) on graphite.
+"""Draws the 蛋白钱包 app icon: the hero's gauge (an arc and a point) in white on brand green.
 Writes public/icons/*.png and app/favicon.ico. Needs Pillow.
 Usage (from the repo root): python3 scripts/make-icons.py .
 """
@@ -16,21 +16,21 @@ def lerp(a, b, t):
 def art(size: int, radius_frac: float, scale: float = 1.0) -> Image.Image:
     """size: output px. radius_frac: corner radius / size (0 = full bleed). scale: mark size (maskable uses < 1)."""
     n = size * SS
-    # background: graphite, lighter at the top
+    # background: brand green, lighter at the top
     bg = Image.new("RGB", (n, n))
     px = bg.load()
-    top, bottom = (44, 48, 42), (9, 10, 9)
+    top, bottom = (66, 178, 137), (22, 100, 74)
     for y in range(n):
         c = lerp(top, bottom, min(1, (y / n) ** 0.85))
         for x in range(n):
             px[x, y] = c
     # a soft bloom from the top left
     bloom = Image.new("L", (n, n), 0)
-    ImageDraw.Draw(bloom).ellipse((-n * 0.35, -n * 0.55, n * 0.75, n * 0.45), fill=70)
+    ImageDraw.Draw(bloom).ellipse((-n * 0.35, -n * 0.55, n * 0.75, n * 0.45), fill=58)
     bloom = bloom.filter(ImageFilter.GaussianBlur(n * 0.12))
     bg = Image.composite(Image.new("RGB", (n, n), (255, 255, 255)), bg, bloom)
 
-    # the mark: half-circle arc, white running to the accent, and a point under its centre
+    # the mark: half-circle arc, white running to a pale mint, and a point under its centre
     cx, cy = n / 2, n * 0.60
     r = n * 0.255 * scale
     w = n * 0.082 * scale
@@ -45,7 +45,7 @@ def art(size: int, radius_frac: float, scale: float = 1.0) -> Image.Image:
 
     grad = Image.new("RGB", (n, n))
     gp = grad.load()
-    white, lume = (255, 255, 255), (200, 245, 126)
+    white, lume = (255, 255, 255), (214, 244, 228)
     x0, x1 = cx - r, cx + r
     for x in range(n):
         t = min(1, max(0, (x - x0) / (x1 - x0)))
@@ -53,7 +53,7 @@ def art(size: int, radius_frac: float, scale: float = 1.0) -> Image.Image:
         for y in range(n):
             gp[x, y] = c
     # glow under the mark
-    glow = mask.filter(ImageFilter.GaussianBlur(n * 0.03)).point(lambda v: round(v * 0.35))
+    glow = mask.filter(ImageFilter.GaussianBlur(n * 0.03)).point(lambda v: round(v * 0.22))
     bg = Image.composite(grad, bg, glow)
     bg = Image.composite(grad, bg, mask)
 

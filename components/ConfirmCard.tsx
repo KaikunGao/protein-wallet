@@ -246,7 +246,7 @@ export default function ConfirmCard({
                       onClick={() => setFactor(d.key, f)}
                       aria-pressed={active}
                       className={`press num flex-1 rounded-xl py-2 text-sm ${
-                        active ? "bg-ink-900 font-semibold text-white shadow-[0_8px_16px_-10px_rgb(19_21_19/0.7)]" : "bg-white text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
+                        active ? "bg-brand-600 font-semibold text-white shadow-[0_8px_16px_-10px_rgb(19_92_68/0.7)]" : "bg-white text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
                       }`}
                     >
                       {label}

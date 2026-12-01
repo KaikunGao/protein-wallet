@@ -3,8 +3,8 @@
 import type { HTMLAttributes } from "react";
 
 /**
- * The graphite card (see .wallet in globals.css). With a mouse, a soft highlight follows
- * the pointer across it, the way light moves over a card tilted in the hand.
+ * The pale green hero card (see .wallet in globals.css). With a mouse, a soft highlight
+ * follows the pointer across it, the way light moves over a card tilted in the hand.
  */
 export default function Wallet({ className = "", children, ...rest }: HTMLAttributes<HTMLElement>) {
   function follow(e: React.PointerEvent<HTMLElement>) {

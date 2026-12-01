@@ -17,8 +17,9 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /**
  * The hero's dial: the outer arc is protein eaten against the target, the thin inner arc
- * is money spent against today's budget. Both sweep in from zero. The outer arc runs from
- * white to the accent and carries a point of light at its tip.
+ * is money spent against today's budget. Both sweep in from zero. The outer arc runs through
+ * the brand greens and carries a white bead at its tip; everything else is drawn in the
+ * card's text colour (currentColor), so the dial follows the card's palette.
  */
 export default function Gauge({
   value,
@@ -44,9 +45,9 @@ export default function Gauge({
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full overflow-visible" aria-hidden>
         <defs>
           <linearGradient id="pw-arc" gradientUnits="userSpaceOnUse" x1={CX - R_OUT} y1="0" x2={CX + R_OUT} y2="0">
-            <stop offset="0" stopColor="#ffffff" />
-            <stop offset="0.55" stopColor="#eafbd0" />
-            <stop offset="1" stopColor="#c8f57e" />
+            <stop offset="0" style={{ stopColor: "var(--color-brand-400)" }} />
+            <stop offset="0.55" style={{ stopColor: "var(--color-brand-500)" }} />
+            <stop offset="1" style={{ stopColor: "var(--color-brand-700)" }} />
           </linearGradient>
           <filter id="pw-glow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="7" />
@@ -66,8 +67,8 @@ export default function Gauge({
               y1={CY - Math.sin(a) * r1}
               x2={CX + Math.cos(a) * r2}
               y2={CY - Math.sin(a) * r2}
-              stroke="#fff"
-              strokeOpacity={major ? 0.42 : 0.16}
+              stroke="currentColor"
+              strokeOpacity={major ? 0.4 : 0.17}
               strokeWidth="1"
               strokeLinecap="round"
             />
@@ -75,13 +76,13 @@ export default function Gauge({
         })}
 
         {/* tracks */}
-        <path d={arc(R_OUT)} fill="none" stroke="#fff" strokeOpacity="0.09" strokeWidth="11" strokeLinecap="round" />
-        <path d={arc(R_IN)} fill="none" stroke="#fff" strokeOpacity="0.08" strokeWidth="3" strokeLinecap="round" />
+        <path d={arc(R_OUT)} fill="none" stroke="currentColor" strokeOpacity="0.08" strokeWidth="11" strokeLinecap="round" />
+        <path d={arc(R_IN)} fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="3" strokeLinecap="round" />
 
-        {/* protein: glow underneath, then the arc */}
+        {/* protein: a soft glow underneath, then the arc */}
         <path
           d={arc(R_OUT)} pathLength={100} fill="none" stroke="url(#pw-arc)" strokeWidth="11" strokeLinecap="round"
-          strokeDasharray="100 100" strokeDashoffset={100 - v * 100} filter="url(#pw-glow)" opacity={v > 0 ? 0.5 : 0}
+          strokeDasharray="100 100" strokeDashoffset={100 - v * 100} filter="url(#pw-glow)" opacity={v > 0 ? 0.32 : 0}
           style={{ transition: SWEEP }}
         />
         <path
@@ -89,7 +90,7 @@ export default function Gauge({
           strokeDasharray="100 100" strokeDashoffset={100 - v * 100} opacity={v > 0 ? 1 : 0}
           style={{ transition: SWEEP }}
         />
-        {/* the point of light at the tip rides the same curve */}
+        {/* the bead at the tip rides the same curve */}
         <g
           style={{
             transform: `rotate(${v * 180}deg)`,
@@ -98,15 +99,14 @@ export default function Gauge({
             opacity: v > 0.015 ? 1 : 0,
           }}
         >
-          <circle cx={CX - R_OUT} cy={CY} r="9" fill="#fff" opacity="0.35" filter="url(#pw-glow)" />
           <circle cx={CX - R_OUT} cy={CY} r="2.6" fill="#fff" />
         </g>
 
         {/* money */}
         <path
-          d={arc(R_IN)} pathLength={100} fill="none" stroke={innerWarn ? "#ffa573" : "#fff"} strokeOpacity={innerWarn ? 1 : 0.62}
+          d={arc(R_IN)} pathLength={100} fill="none" strokeOpacity={innerWarn ? 1 : 0.6}
           strokeWidth="3" strokeLinecap="round" strokeDasharray="100 100" strokeDashoffset={100 - iv * 100}
-          opacity={iv > 0 ? 1 : 0} style={{ transition: SWEEP }}
+          opacity={iv > 0 ? 1 : 0} style={{ transition: SWEEP, stroke: innerWarn ? "var(--color-warn-500)" : "currentColor" }}
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">{children}</div>

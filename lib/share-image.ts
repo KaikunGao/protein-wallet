@@ -49,11 +49,11 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
   ctx.fillText(range, 72, 158);
 
   // hero card
-  // Same graphite card as the app's hero: dark, lit from the top left.
+  // Same pale green card as the app's hero, lit from the top left; text on it is deep green.
   const hero = ctx.createLinearGradient(72, 200, 400, 560);
-  hero.addColorStop(0, "#262a25");
-  hero.addColorStop(0.6, "#101110");
-  hero.addColorStop(1, "#090a09");
+  hero.addColorStop(0, "#eef6ed");
+  hero.addColorStop(0.55, "#dcebdd");
+  hero.addColorStop(1, "#c9e0cf");
   rr(ctx, 72, 200, 936, 330, 48);
   ctx.fillStyle = hero;
   ctx.fill();
@@ -61,25 +61,29 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
   rr(ctx, 72, 200, 936, 330, 48);
   ctx.clip();
   const light = ctx.createRadialGradient(180, 140, 0, 180, 140, 620);
-  light.addColorStop(0, "rgba(255,255,255,.2)");
+  light.addColorStop(0, "rgba(255,255,255,.95)");
   light.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = light;
   ctx.fillRect(72, 200, 936, 330);
   ctx.restore();
-  ctx.fillStyle = "rgba(255,255,255,.55)";
+  rr(ctx, 72.5, 200.5, 935, 329, 48);
+  ctx.strokeStyle = "rgba(22,62,46,.1)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "rgba(22,62,46,.62)";
   ctx.font = `500 28px ${FONT}`;
   ctx.fillText("本周花销", 120, 266);
   ctx.fillText("蛋白达标", 580, 266);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#163e2e";
   ctx.font = `700 76px ${FONT}`;
   ctx.fillText(fmtMoney(report.spend, currency), 120, 352);
   ctx.fillText(`${report.daysMet} 天`, 580, 352);
-  ctx.fillStyle = "rgba(255,255,255,.6)";
+  ctx.fillStyle = "rgba(22,62,46,.62)";
   ctx.font = `400 28px ${FONT}`;
   ctx.fillText(`预算 ${fmtMoney(report.budget, currency)}`, 120, 404);
   ctx.fillText(`${report.daysRecorded} 天有记录 · 目标 ${targetG} g/天`, 580, 404);
   if (report.avgCpg != null) {
-    ctx.fillStyle = "#c8f57e";
+    ctx.fillStyle = "#1d7a5a";
     ctx.font = `600 32px ${FONT}`;
     ctx.fillText(`本周每克蛋白质平均 ${report.avgCpg.toFixed(1)} ${cpgUnit(currency)}`, 120, 480);
   }
@@ -99,7 +103,7 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
     rr(ctx, 72, y, 936, 96, 28);
     ctx.fillStyle = "#fff";
     ctx.fill();
-    ctx.fillStyle = i === 0 ? "#131513" : "#e9e8e3";
+    ctx.fillStyle = i === 0 ? "#1d7a5a" : "#e9e8e3";
     ctx.beginPath();
     ctx.arc(130, y + 48, 26, 0, Math.PI * 2);
     ctx.fill();
@@ -120,7 +124,7 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
     ctx.fillStyle = "#e9e8e3";
     ctx.fill();
     rr(ctx, 660, y + 34, Math.max(14, bw), 14, 7);
-    ctx.fillStyle = i === 0 ? "#131513" : "#bcbeb8";
+    ctx.fillStyle = i === 0 ? "#1d7a5a" : "#bcbeb8";
     ctx.fill();
     ctx.fillStyle = "#131513";
     ctx.font = `700 34px ${FONT}`;

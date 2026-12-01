@@ -27,8 +27,8 @@ export default function FeedbackCard({
   return (
     <div className="stagger space-y-4" data-testid="feedback">
       <Wallet className="p-5">
-        <p className="flex items-center gap-2 text-xs text-white/60">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lume text-ink-900 [animation:pop_.5s_var(--ease-spring)_.15s_both]">
+        <p className="flex items-center gap-2 text-xs text-brand-900/65">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white [animation:pop_.5s_var(--ease-spring)_.15s_both]">
             <IconCheck className="h-3 w-3" strokeWidth="3" />
           </span>
           已记 {f.saved} 条
@@ -36,12 +36,12 @@ export default function FeedbackCard({
         {f.rank ? (
           <p className="num mt-3 text-[1.35rem] font-semibold leading-snug" data-testid="feedback-rank">
             这顿 {Math.round(f.rank.cpg)}{cpgUnit(currency)}
-            <span className="text-base font-medium text-white/75">
+            <span className="text-base font-medium text-brand-900/75">
               {f.rank.total > 1 ? ` · 本周第 ${f.rank.rank} 划算(共 ${f.rank.total} 种)` : " · 本周第一条带价格的记录"}
             </span>
           </p>
         ) : (
-          <p className="mt-3 text-base font-medium text-white/85" data-testid="feedback-rank">
+          <p className="mt-3 text-base font-medium text-brand-900/85" data-testid="feedback-rank">
             {f.unpriced ? "没填价格,这顿不进 分/g 排名" : f.supplement ? "补剂在周报里单列一行,不和食物排名" : "已记入花销"}
           </p>
         )}
@@ -49,10 +49,10 @@ export default function FeedbackCard({
           <p className="num text-[1.75rem] font-semibold leading-tight tracking-tight" data-testid="feedback-gap">
             {met ? `今天已到目标 +${Math.round(-f.deficit)} g` : `还差 ${Math.round(f.deficit)} g`}
           </p>
-          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/12">
-            <div className="h-full rounded-full bg-gradient-to-r from-white to-lume" style={{ width: `${f.target > 0 ? Math.min(100, (100 * f.eatenMid) / f.target) : 0}%` }} />
+          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-brand-900/10">
+            <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-600" style={{ width: `${f.target > 0 ? Math.min(100, (100 * f.eatenMid) / f.target) : 0}%` }} />
           </div>
-          <p className="num mt-2 text-xs text-white/55">
+          <p className="num mt-2 text-xs text-brand-900/60">
             已吃约 {Math.round(f.eatenMid)} / {f.target} g
           </p>
         </div>

@@ -127,27 +127,27 @@ export default function WeeklyPage() {
 
       {/* 1. spend vs budget */}
       <Wallet key={`spend-${offset}`} className="p-5" data-testid="mod-spend">
-        <p className="text-[11px] tracking-[0.14em] text-white/45">本周花销 vs 预算</p>
+        <p className="text-[11px] tracking-[0.14em] text-brand-900/60">本周花销 vs 预算</p>
         <p className="num mt-2 text-[2.6rem] font-semibold leading-none tracking-tight">
           <CountUp value={report.spend} format={money} />
-          <span className="ml-2 text-base font-normal tracking-normal text-white/50">/ {money(report.budget)}</span>
+          <span className="ml-2 text-base font-normal tracking-normal text-brand-900/60">/ {money(report.budget)}</span>
         </p>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/12">
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-brand-900/10">
           <div
-            className={`h-full rounded-full ${over ? "bg-warn-400" : "bg-gradient-to-r from-white to-lume"}`}
+            className={`h-full rounded-full ${over ? "bg-warn-500" : "bg-gradient-to-r from-brand-400 to-brand-600"}`}
             style={{ width: `${pctSpent}%`, transition: "width .9s cubic-bezier(0.16, 1, 0.3, 1)" }}
           />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="wallet-pane px-3 py-2.5">
-            <p className="text-[11px] text-white/50">{over ? "超出" : "还剩"}</p>
-            <p className={`num mt-0.5 text-lg font-semibold ${over ? "text-warn-400" : ""}`}>{money(Math.abs(report.budget - report.spend))}</p>
+            <p className="text-[11px] text-brand-900/60">{over ? "超出" : "还剩"}</p>
+            <p className={`num mt-0.5 text-lg font-semibold ${over ? "text-warn-700" : ""}`}>{money(Math.abs(report.budget - report.spend))}</p>
           </div>
           <div className="wallet-pane px-3 py-2.5">
-            <p className="text-[11px] text-white/50">每克蛋白平均</p>
+            <p className="text-[11px] text-brand-900/60">每克蛋白平均</p>
             <p className="num mt-0.5 text-lg font-semibold">
               {report.avgCpg != null ? report.avgCpg.toFixed(1) : "—"}
-              <span className="ml-1 text-xs font-normal tracking-normal text-white/50">{CURRENCIES[cur].minor}</span>
+              <span className="ml-1 text-xs font-normal tracking-normal text-brand-900/60">{CURRENCIES[cur].minor}</span>
             </p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function WeeklyPage() {
                       {none ? "–" : Math.round(d.proteinMid ?? 0)}
                     </span>
                     <div
-                      className={`h-full w-full origin-bottom rounded-lg ${none ? "bg-ink-100" : d.met ? "bg-ink-900" : "bg-ink-300"}`}
+                      className={`h-full w-full origin-bottom rounded-lg ${none ? "bg-ink-100" : d.met ? "bg-brand-600" : "bg-ink-300"}`}
                       style={{ animation: `grow .7s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + i * 0.04}s both` }}
                     />
                   </div>
@@ -203,7 +203,7 @@ export default function WeeklyPage() {
                 <div className="flex items-center gap-3">
                   <span
                     className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                      i === 0 ? "bg-ink-900 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
+                      i === 0 ? "bg-brand-600 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
                     }`}
                   >
                     {i + 1}
@@ -221,7 +221,7 @@ export default function WeeklyPage() {
                 </div>
                 {/* shorter = cheaper */}
                 <div className="ml-10 mt-2 h-[3px] overflow-hidden rounded-full bg-ink-100" aria-hidden>
-                  <div className={`h-full rounded-full ${i === 0 ? "bg-ink-900" : "bg-ink-400"}`} style={{ width: `${Math.max(4, (100 * r.cpg) / maxCpg)}%` }} />
+                  <div className={`h-full rounded-full ${i === 0 ? "bg-brand-600" : "bg-ink-300"}`} style={{ width: `${Math.max(4, (100 * r.cpg) / maxCpg)}%` }} />
                 </div>
               </li>
             ))}
@@ -262,7 +262,7 @@ export default function WeeklyPage() {
                 onClick={() => answer(v)}
                 aria-pressed={changed === v}
                 className={`press flex-1 rounded-2xl py-3 text-sm ${
-                  changed === v ? "bg-ink-900 font-semibold text-white shadow-[0_10px_18px_-12px_rgb(19_21_19/0.7)]" : "bg-ink-50 text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
+                  changed === v ? "bg-brand-600 font-semibold text-white shadow-[0_10px_18px_-12px_rgb(19_92_68/0.7)]" : "bg-ink-50 text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
                 }`}
               >
                 {v ? "换过" : "没换过"}

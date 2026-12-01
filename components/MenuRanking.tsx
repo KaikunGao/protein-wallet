@@ -57,7 +57,7 @@ export default function MenuRanking({
     >
       <span
         className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-          i === 0 ? "bg-ink-900 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
+          i === 0 ? "bg-brand-600 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
         }`}
       >
         {i + 1}
@@ -103,7 +103,7 @@ export default function MenuRanking({
             aria-label="地点名称"
           />
           {onShare && (
-            <button onClick={onShare} className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink-900 px-3 text-xs font-medium text-white" data-testid="share-venue">
+            <button onClick={onShare} className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-brand-600 px-3 text-xs font-medium text-white" data-testid="share-venue">
               <IconShare className="h-3.5 w-3.5" />
               分享
             </button>

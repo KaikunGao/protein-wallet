@@ -4,11 +4,11 @@ export const CONF_LABEL: Record<Confidence, string> = { high: "é«˜", medium: "ä¸
 
 /** PRD: high = solid border; medium/low = dashed border. */
 export function confidenceBorder(conf: Confidence | null): string {
-  return conf === "high" ? "border-[1.5px] border-solid border-ink-900/80" : "border-[1.5px] border-dashed border-ink-300";
+  return conf === "high" ? "border-[1.5px] border-solid border-brand-600" : "border-[1.5px] border-dashed border-ink-300";
 }
 
 // One label per data tier so the user can see where a number came from. The tier is told by
-// the dot, not by a background colour: lit = published numbers, half = a table nobody has
+// the dot, not by a background colour: filled green = published numbers, half = a table nobody has
 // checked row by row, hollow = an estimate.
 type Tier = "lit" | "half" | "hollow";
 const SOURCE_STYLE: Record<Source, { label: string; tier: Tier }> = {
@@ -22,7 +22,7 @@ const SOURCE_STYLE: Record<Source, { label: string; tier: Tier }> = {
 };
 
 const DOT: Record<Tier, string> = {
-  lit: "bg-lume shadow-[0_0_0_1px_rgb(61_100_16/0.55)]",
+  lit: "bg-brand-500 shadow-[0_0_0_1px_rgb(23_105_77/0.6)]",
   half: "bg-[linear-gradient(90deg,var(--color-ink-500)_50%,transparent_50%)] shadow-[0_0_0_1px_var(--color-ink-500)]",
   hollow: "shadow-[0_0_0_1px_var(--color-ink-400)]",
 };

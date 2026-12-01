@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Design system (2026-11-30 redesign).
- * Art form: phone UI on warm paper, with one graphite "wallet card" as the hero and frosted
+ * Design system (2026-11-30 redesign; palette changed 2026-12-01 from graphite to sage green).
+ * Art form: phone UI on warm paper, with one pale sage "wallet card" as the hero and frosted
  *           glass only where something scrolls underneath (dock, toast, sheets, panels on the card).
- * Light:    a single soft source from the top left. It shows as rays on the dark card and as a
- *           faint bloom on the paper. Nothing else glows.
- * Colour:   paper, ink, greys. One accent (lume) that only appears as light on dark surfaces or
- *           as a dot meaning "official numbers". One warm tone for going over budget.
+ * Light:    a single soft source from the top left. It shows as pale streaks across the card
+ *           and as a faint bloom on the paper.
+ * Colour:   paper, ink for text, greys, and one hue: green (brand-*). The card is its lightest
+ *           tints with brand-900 text; filled controls (buttons, the plus, selected states,
+ *           the first rank) are brand-600. One warm tone (warn-*) for going over budget.
  */
 @theme {
   --color-paper: #f2f1ed;
@@ -22,11 +23,18 @@
   --color-ink-200: #dddcd6;
   --color-ink-100: #e9e8e3;
   --color-ink-50: #f6f5f2;
-  --color-lume: #c8f57e;
-  --color-lume-ink: #3d6410;
+  --color-brand-50: #eef6ed;
+  --color-brand-100: #dcebdd;
+  --color-brand-200: #c9e0cf;
+  --color-brand-300: #9dcdb3;
+  --color-brand-400: #4fb98f;
+  --color-brand-500: #2f9f77;
+  --color-brand-600: #1d7a5a;
+  --color-brand-700: #17694d;
+  --color-brand-900: #163e2e;
   --color-warn-50: #fbf2e8;
   --color-warn-100: #f5e3cf;
-  --color-warn-400: #ffa573;
+  --color-warn-500: #df6f3a;
   --color-warn-700: #94450f;
   --color-danger: #b9382a;
 
@@ -84,7 +92,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink-900);
+    outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
   input:focus-visible,
@@ -92,7 +100,7 @@
     outline: none;
   }
   ::selection {
-    background: var(--color-ink-900);
+    background: var(--color-brand-600);
     color: #fff;
   }
 }
@@ -255,21 +263,21 @@
       0 14px 34px -14px rgb(19 21 19 / 0.3);
   }
 
-  /* The wallet card: graphite, lit from the top left. */
+  /* The wallet card: the lightest greens, lit from the top left. Text on it is brand-900. */
   .wallet {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: 2rem;
-    color: #fff;
+    color: var(--color-brand-900);
     background:
-      radial-gradient(110% 70% at 50% -18%, #3b403a 0%, transparent 62%),
-      linear-gradient(165deg, #20231f 0%, #0f100f 58%, #090a09 100%);
+      radial-gradient(110% 70% at 50% -18%, #fff 0%, transparent 62%),
+      linear-gradient(165deg, var(--color-brand-50) 0%, var(--color-brand-100) 55%, var(--color-brand-200) 100%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      inset 0 0 0 1px rgb(255 255 255 / 0.05),
-      0 1px 2px rgb(0 0 0 / 0.25),
-      0 30px 54px -26px rgb(10 12 10 / 0.62);
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgb(22 62 46 / 0.07),
+      0 1px 2px rgb(22 62 46 / 0.06),
+      0 26px 48px -26px rgb(22 62 46 / 0.4);
   }
   /* Rays: wedges of a conic gradient fanning out from above the corner, blurred and faded. */
   .wallet::before {
@@ -281,13 +289,13 @@
     background: conic-gradient(
       from 113deg at 14% 2%,
       transparent 0deg,
-      rgb(255 255 255 / 0.2) 7deg,
+      rgb(255 255 255 / 0.7) 7deg,
       transparent 15deg,
-      rgb(255 255 255 / 0.09) 21deg,
+      rgb(255 255 255 / 0.35) 21deg,
       transparent 27deg,
-      rgb(255 255 255 / 0.26) 36deg,
+      rgb(255 255 255 / 0.85) 36deg,
       transparent 46deg,
-      rgb(255 255 255 / 0.1) 52deg,
+      rgb(255 255 255 / 0.4) 52deg,
       transparent 60deg,
       transparent 360deg
     );
@@ -296,27 +304,23 @@
     transform-origin: 14% 2%;
     animation: rays 18s ease-in-out infinite alternate;
   }
+  /* With a mouse, a soft highlight follows the pointer (--mx / --my are set by Wallet.tsx). */
   .wallet::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-image:
-      radial-gradient(260px circle at var(--mx, 82%) var(--my, -10%), rgb(255 255 255 / 0.09), transparent 62%),
-      var(--grain);
-    background-size: auto, 160px 160px;
-    mix-blend-mode: soft-light;
-    opacity: 0.6;
+    background-image: radial-gradient(260px circle at var(--mx, 82%) var(--my, -10%), rgb(255 255 255 / 0.75), transparent 62%);
     pointer-events: none;
   }
   .wallet-pane {
     border-radius: 1.15rem;
-    background: rgb(255 255 255 / 0.055);
+    background: rgb(255 255 255 / 0.62);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      inset 0 0 0 1px rgb(255 255 255 / 0.06);
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgb(22 62 46 / 0.07);
   }
 
   /* ───────────────────────── Controls ───────────────────────── */
@@ -328,14 +332,14 @@
     justify-content: center;
     gap: 0.4rem;
     border-radius: 1.05rem;
-    background: linear-gradient(180deg, #2a2d2a 0%, var(--color-ink-900) 100%);
+    background: linear-gradient(180deg, #278c69 0%, #1b7153 100%);
     color: #fff;
     font-weight: 600;
     letter-spacing: 0.01em;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
-      0 1px 2px rgb(19 21 19 / 0.25),
-      0 12px 22px -14px rgb(19 21 19 / 0.6);
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 2px rgb(19 92 68 / 0.25),
+      0 12px 22px -14px rgb(19 92 68 / 0.65);
     transition:
       transform 0.18s var(--ease-soft),
       box-shadow 0.18s var(--ease-soft),
@@ -346,8 +350,8 @@
   .btn-primary:active {
     transform: scale(0.975);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      0 1px 2px rgb(19 21 19 / 0.2);
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 1px 2px rgb(19 92 68 / 0.2);
   }
   .btn-primary:disabled {
     background: var(--color-ink-100);
@@ -413,8 +417,8 @@
   .input-base:focus {
     background: #fff;
     box-shadow:
-      inset 0 0 0 1.5px var(--color-ink-900),
-      0 0 0 4px rgb(19 21 19 / 0.07);
+      inset 0 0 0 1.5px var(--color-brand-600),
+      0 0 0 4px rgb(29 122 90 / 0.12);
   }
   .label-xs {
     font-size: 0.72rem;
@@ -499,7 +503,7 @@
     left: 0.3rem;
     width: calc((100% - 0.6rem) / 3);
     border-radius: 9999px;
-    background: rgb(19 21 19 / 0.07);
+    background: rgb(29 122 90 / 0.11);
     transform: translateX(calc(var(--i) * 100%));
     transition:
       transform 0.45s var(--ease-soft),
@@ -527,7 +531,7 @@
   }
   .dock-tab[aria-current="page"] {
     font-weight: 600;
-    color: var(--color-ink-900);
+    color: var(--color-brand-700);
   }
   .dock-fab {
     display: flex;
@@ -537,13 +541,13 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    background: linear-gradient(170deg, #343834 0%, var(--color-ink-900) 55%, #080908 100%);
+    background: linear-gradient(170deg, #3dab83 0%, var(--color-brand-600) 55%, #135c44 100%);
     color: #fff;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      inset 0 0 0 1px rgb(255 255 255 / 0.05),
-      0 2px 4px rgb(19 21 19 / 0.25),
-      0 18px 30px -12px rgb(19 21 19 / 0.6);
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 2px 4px rgb(19 92 68 / 0.22),
+      0 18px 30px -12px rgb(19 92 68 / 0.6);
     transition: transform 0.22s var(--ease-spring);
   }
   .dock-fab:active {
@@ -613,7 +617,7 @@
     width: fit-content;
     max-width: min(92%, 380px);
     border-radius: 1.2rem;
-    background: rgb(19 21 19 / 0.86);
+    background: rgb(22 62 46 / 0.92);
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
     backdrop-filter: blur(18px) saturate(1.5);
     padding: 0.65rem 1rem;
@@ -623,7 +627,7 @@
     color: #fff;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.14),
-      0 18px 36px -14px rgb(10 11 10 / 0.55);
+      0 18px 36px -14px rgb(22 62 46 / 0.5);
     animation: toast-in 0.42s var(--ease-spring) both;
   }
 

@@ -32,14 +32,14 @@ export default function Onboarding({ onDone, onDemo }: { onDone: (s: Settings) =
   return (
     <div className="stagger flex min-h-[80dvh] flex-col justify-center gap-7 py-6 text-center">
       <div>
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.25rem] bg-ink-900 text-lume shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_18px_30px_-14px_rgb(19_21_19/0.6)]">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[1.25rem] bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.28),0_18px_30px_-14px_rgb(19_92_68/0.6)]">
           <Mark className="h-8 w-8" />
         </span>
         <p className="mt-4 text-sm font-semibold tracking-wide text-ink-900">蛋白钱包</p>
         <p className="mt-1 text-xs text-ink-500">每一块钱换到多少克蛋白质</p>
         <div className="mt-7 flex justify-center gap-1.5" aria-hidden>
-          <span className={`h-1 rounded-full transition-all duration-500 ease-soft ${step === 0 ? "w-8 bg-ink-900" : "w-3 bg-ink-300"}`} />
-          <span className={`h-1 rounded-full transition-all duration-500 ease-soft ${step === 1 ? "w-8 bg-ink-900" : "w-3 bg-ink-200"}`} />
+          <span className={`h-1 rounded-full transition-all duration-500 ease-soft ${step === 0 ? "w-8 bg-brand-600" : "w-3 bg-ink-300"}`} />
+          <span className={`h-1 rounded-full transition-all duration-500 ease-soft ${step === 1 ? "w-8 bg-brand-600" : "w-3 bg-ink-200"}`} />
         </div>
         <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight">
           {step === 0 ? "你的体重是多少?" : "每天吃饭的预算是多少?"}
@@ -97,7 +97,7 @@ export default function Onboarding({ onDone, onDemo }: { onDone: (s: Settings) =
                 onClick={() => setBudget(String(v))}
                 aria-pressed={Number(budget) === v}
                 className={`press num rounded-full px-3.5 py-1.5 text-sm ${
-                  Number(budget) === v ? "bg-ink-900 font-semibold text-white" : "bg-ink-50 text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
+                  Number(budget) === v ? "bg-brand-600 font-semibold text-white" : "bg-ink-50 text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
                 }`}
               >
                 {CURRENCIES[DEFAULT_CURRENCY].symbol}{v}
