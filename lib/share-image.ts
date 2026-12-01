@@ -34,28 +34,39 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
 
   // background
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#f5f7f4");
-  bg.addColorStop(1, "#e9efe9");
+  bg.addColorStop(0, "#f5f4f0");
+  bg.addColorStop(1, "#e7e6e1");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // header
-  ctx.fillStyle = "#15803d";
+  ctx.fillStyle = "#131513";
   ctx.font = `600 34px ${FONT}`;
   ctx.fillText("蛋白钱包 · 周报", 72, 110);
-  ctx.fillStyle = "#8a948f";
+  ctx.fillStyle = "#6c706a";
   ctx.font = `400 30px ${FONT}`;
   const range = `${fmtDate(report.weekStart)} – ${fmtDate(new Date(report.weekEnd.getTime() - 1))}`;
   ctx.fillText(range, 72, 158);
 
   // hero card
-  const hero = ctx.createLinearGradient(72, 200, 1008, 520);
-  hero.addColorStop(0, "#15803d");
-  hero.addColorStop(1, "#2fb56f");
-  rr(ctx, 72, 200, 936, 330, 40);
+  // Same graphite card as the app's hero: dark, lit from the top left.
+  const hero = ctx.createLinearGradient(72, 200, 400, 560);
+  hero.addColorStop(0, "#262a25");
+  hero.addColorStop(0.6, "#101110");
+  hero.addColorStop(1, "#090a09");
+  rr(ctx, 72, 200, 936, 330, 48);
   ctx.fillStyle = hero;
   ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.save();
+  rr(ctx, 72, 200, 936, 330, 48);
+  ctx.clip();
+  const light = ctx.createRadialGradient(180, 140, 0, 180, 140, 620);
+  light.addColorStop(0, "rgba(255,255,255,.2)");
+  light.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = light;
+  ctx.fillRect(72, 200, 936, 330);
+  ctx.restore();
+  ctx.fillStyle = "rgba(255,255,255,.55)";
   ctx.font = `500 28px ${FONT}`;
   ctx.fillText("本周花销", 120, 266);
   ctx.fillText("蛋白达标", 580, 266);
@@ -63,21 +74,21 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
   ctx.font = `700 76px ${FONT}`;
   ctx.fillText(fmtMoney(report.spend, currency), 120, 352);
   ctx.fillText(`${report.daysMet} 天`, 580, 352);
-  ctx.fillStyle = "rgba(255,255,255,.8)";
+  ctx.fillStyle = "rgba(255,255,255,.6)";
   ctx.font = `400 28px ${FONT}`;
   ctx.fillText(`预算 ${fmtMoney(report.budget, currency)}`, 120, 404);
   ctx.fillText(`${report.daysRecorded} 天有记录 · 目标 ${targetG} g/天`, 580, 404);
   if (report.avgCpg != null) {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#c8f57e";
     ctx.font = `600 32px ${FONT}`;
     ctx.fillText(`本周每克蛋白质平均 ${report.avgCpg.toFixed(1)} ${cpgUnit(currency)}`, 120, 480);
   }
 
   // ranking
-  ctx.fillStyle = "#16201b";
+  ctx.fillStyle = "#131513";
   ctx.font = `700 40px ${FONT}`;
   ctx.fillText("蛋白质单价排行榜", 72, 620);
-  ctx.fillStyle = "#8a948f";
+  ctx.fillStyle = "#6c706a";
   ctx.font = `400 26px ${FONT}`;
   ctx.fillText(`${cpgUnit(currency)},越低越划算`, 72 + ctx.measureText("蛋白质单价排行榜").width + 420, 620);
 
@@ -85,52 +96,52 @@ export async function renderWeeklyShareImage(report: WeeklyReport, targetG: numb
   const maxCpg = Math.max(...rows.map((r) => r.cpg), 1);
   let y = 680;
   rows.forEach((r, i) => {
-    rr(ctx, 72, y, 936, 104, 28);
+    rr(ctx, 72, y, 936, 96, 28);
     ctx.fillStyle = "#fff";
     ctx.fill();
-    ctx.fillStyle = i === 0 ? "#15803d" : "#dfe5e1";
+    ctx.fillStyle = i === 0 ? "#131513" : "#e9e8e3";
     ctx.beginPath();
-    ctx.arc(130, y + 52, 26, 0, Math.PI * 2);
+    ctx.arc(130, y + 48, 26, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = i === 0 ? "#fff" : "#4b5853";
+    ctx.fillStyle = i === 0 ? "#fff" : "#4d514c";
     ctx.font = `700 28px ${FONT}`;
     ctx.textAlign = "center";
-    ctx.fillText(String(i + 1), 130, y + 62);
+    ctx.fillText(String(i + 1), 130, y + 58);
     ctx.textAlign = "left";
-    ctx.fillStyle = "#16201b";
+    ctx.fillStyle = "#131513";
     ctx.font = `600 32px ${FONT}`;
-    ctx.fillText(clip(ctx, r.name, 440), 184, y + 48);
-    ctx.fillStyle = "#8a948f";
+    ctx.fillText(clip(ctx, r.name, 440), 184, y + 44);
+    ctx.fillStyle = "#6c706a";
     ctx.font = `400 24px ${FONT}`;
-    ctx.fillText(clip(ctx, `${r.merchant ?? "无商家"} · ${r.times} 次 · ${fmtMoney(r.amount, currency)} / 约 ${Math.round(r.proteinMid)} g`, 440), 184, y + 84);
+    ctx.fillText(clip(ctx, `${r.merchant ?? "无商家"} · ${r.times} 次 · ${fmtMoney(r.amount, currency)} / 约 ${Math.round(r.proteinMid)} g`, 440), 184, y + 78);
     // bar
     const bw = 260 * (r.cpg / maxCpg);
-    rr(ctx, 660, y + 38, 260, 14, 7);
-    ctx.fillStyle = "#eef1ee";
+    rr(ctx, 660, y + 34, 260, 14, 7);
+    ctx.fillStyle = "#e9e8e3";
     ctx.fill();
-    rr(ctx, 660, y + 38, Math.max(14, bw), 14, 7);
-    ctx.fillStyle = i === 0 ? "#1f9d5a" : "#a9dcbd";
+    rr(ctx, 660, y + 34, Math.max(14, bw), 14, 7);
+    ctx.fillStyle = i === 0 ? "#131513" : "#bcbeb8";
     ctx.fill();
-    ctx.fillStyle = "#16201b";
+    ctx.fillStyle = "#131513";
     ctx.font = `700 34px ${FONT}`;
     ctx.textAlign = "right";
-    ctx.fillText(`${r.cpg.toFixed(1)}`, 992, y + 66);
+    ctx.fillText(`${r.cpg.toFixed(1)}`, 992, y + 60);
     ctx.textAlign = "left";
-    y += 120;
+    y += 108; // five rows end at 1208, clear of the footer
   });
   if (rows.length === 0) {
-    ctx.fillStyle = "#8a948f";
+    ctx.fillStyle = "#6c706a";
     ctx.font = `400 30px ${FONT}`;
     ctx.fillText("本周还没有带金额和蛋白质的记录", 72, 720);
   }
 
   // footer
-  ctx.fillStyle = "#8a948f";
+  ctx.fillStyle = "#6c706a";
   ctx.font = `400 26px ${FONT}`;
-  ctx.fillText(report.delta, 72, H - 120);
-  ctx.fillStyle = "#15803d";
+  ctx.fillText(report.delta, 72, H - 100);
+  ctx.fillStyle = "#131513";
   ctx.font = `600 28px ${FONT}`;
-  ctx.fillText("每一块钱换到多少克蛋白质 · protein-wallet.vercel.app", 72, H - 64);
+  ctx.fillText("每一块钱换到多少克蛋白质 · protein-wallet.vercel.app", 72, H - 54);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("生成图片失败"))), "image/png");

@@ -6,6 +6,11 @@ import ConfirmCard from "@/components/ConfirmCard";
 import FeedbackCard from "@/components/FeedbackCard";
 import MenuRanking from "@/components/MenuRanking";
 import VoiceButton from "@/components/VoiceButton";
+import PageHeader from "@/components/ui/PageHeader";
+import Segmented from "@/components/ui/Segmented";
+import Toast from "@/components/ui/Toast";
+import { IconCamera, IconCart, IconChevron, IconImage, IconPlate, IconReceipt, IconShare } from "@/components/ui/icons";
+import { useConfirm } from "@/components/ui/useConfirm";
 import { fmtDate, fmtTime } from "@/lib/dates";
 import { addMeal, deleteMenu, getSettings, listMealsByDay, listMealsByWeek, listMealsSince, listMenus, logEvent, newId, saveMenu } from "@/lib/db";
 import type { EstimateResponse } from "@/lib/estimate/schema";
@@ -17,6 +22,7 @@ import { decodeMenus, encodeMenus, payloadFromHash, shareUrl, type IncomingMenu 
 import { currencyOf } from "@/lib/money";
 import { overspendLine, todayBudget } from "@/lib/next-meal";
 import type { InputType, Meal, Settings } from "@/lib/types";
+import { scrollAppTop } from "@/lib/ui";
 
 type Phase =
   | { kind: "input" }
@@ -51,41 +57,9 @@ const HISTORY_DAYS = 30;
 type PhotoType = Exclude<InputType, "text">;
 
 const PHOTO_BUTTONS: { type: PhotoType; label: string; hint: string; icon: React.ReactNode }[] = [
-  {
-    type: "receipt",
-    label: "拍小票",
-    hint: "记账 + 记餐一步到位",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z" />
-        <path d="M9 8h6M9 12h6M9 16h4" />
-      </svg>
-    ),
-  },
-  {
-    type: "photo",
-    label: "拍餐盘",
-    hint: "食堂、外卖、自己做",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="4.5" />
-        <path d="M12 7.5v1.5" />
-      </svg>
-    ),
-  },
-  {
-    type: "grocery",
-    label: "买菜小票",
-    hint: "只记花销",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.5" />
-        <circle cx="9.5" cy="20" r="1.3" />
-        <circle cx="16.5" cy="20" r="1.3" />
-      </svg>
-    ),
-  },
+  { type: "receipt", label: "拍小票", hint: "记账 + 记餐一步到位", icon: <IconReceipt className="h-7 w-7" /> },
+  { type: "photo", label: "拍餐盘", hint: "食堂、外卖、自己做", icon: <IconPlate className="h-7 w-7" /> },
+  { type: "grocery", label: "买菜小票", hint: "只记花销", icon: <IconCart className="h-7 w-7" /> },
 ];
 
 export default function LogPage() {
@@ -100,6 +74,12 @@ export default function LogPage() {
   const voiceBase = useRef(""); // text already in the box when a voice session starts
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const rankingRef = useRef<Ranking | null>(null); // last parsed menu, to come back to from the confirm card
+  const [confirm, confirmNode] = useConfirm();
+
+  // Each step replaces the one before it, so start every step from the top of the page.
+  useEffect(() => {
+    scrollAppTop();
+  }, [phase.kind]);
 
   useEffect(() => {
     startTs.current = nowMs();
@@ -282,7 +262,8 @@ export default function LogPage() {
 
   async function deleteVenue() {
     const cur = rankingRef.current;
-    if (!cur || !window.confirm(`删除「${cur.venue.name}」?首页的清单里不再出现这里的菜。`)) return;
+    if (!cur) return;
+    if (!(await confirm({ title: `删除「${cur.venue.name}」?`, body: "首页的清单里不再出现这里的菜。", confirmLabel: "删除", danger: true }))) return;
     await deleteMenu(cur.venue.id);
     rankingRef.current = null;
     setMenus(await listMenus());
@@ -399,109 +380,104 @@ export default function LogPage() {
         : "例如:食堂红烧鸡腿 + 米饭 12 元";
 
   return (
+    <>
     <div className="space-y-4 py-2">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="label-xs">记录</p>
-          <h1 className="text-2xl font-bold tracking-tight">{MODE_TITLE[mode]}</h1>
-        </div>
-        {phase.kind !== "saved" && (
-          <button onClick={cancel} className="text-sm text-ink-400">
-            取消
-          </button>
-        )}
-      </div>
+      <PageHeader
+        label="记录"
+        title={MODE_TITLE[mode]}
+        right={
+          phase.kind !== "saved" && (
+            <button onClick={cancel} className="press rounded-full bg-white px-3.5 py-1.5 text-sm text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.09)]">
+              取消
+            </button>
+          )
+        }
+      />
 
       {phase.kind === "input" && (
-        <div className="space-y-4">
-          <div className="flex rounded-2xl bg-ink-100 p-1" role="tablist" data-testid="mode-toggle">
-            {(["meal", "day", "menu"] as Mode[]).map((m) => {
-              const active = mode === m;
-              return (
-                <button
-                  key={m}
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setMode(m);
-                    void logEvent("record_start", { mode: m, switched: true });
-                  }}
-                  className={`flex-1 rounded-xl py-2 text-sm transition ${active ? "bg-white font-semibold text-ink-900 shadow-sm" : "text-ink-600"}`}
-                >
-                  {MODE_LABEL[m]}
-                </button>
-              );
-            })}
-          </div>
+        <div className="stagger space-y-4">
+          <Segmented
+            testId="mode-toggle"
+            value={mode}
+            options={(["meal", "day", "menu"] as Mode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }))}
+            onChange={(m) => {
+              setMode(m);
+              void logEvent("record_start", { mode: m, switched: true });
+            }}
+          />
 
           {mode === "day" && (
-            <p className="text-sm text-ink-600" data-testid="day-hint">
+            <p key="day-hint" className="rise px-1 text-sm leading-relaxed text-ink-500" data-testid="day-hint">
               睡前一句话,把今天吃的按顿写出来,用顿号分开,带上价格。会拆成一条一条,保存前可以改。
             </p>
           )}
 
           {mode === "menu" && (
-            <>
-              <p className="text-sm text-ink-600" data-testid="menu-hint">
+            <div key="menu" className="rise space-y-4">
+              <p className="px-1 text-sm leading-relaxed text-ink-500" data-testid="menu-hint">
                 常去的窗口、小摊、外卖店,菜单拍一次就存下来,之后首页每天直接按每一块钱换多少克蛋白排好,不用再拍。只是排序,吃什么你定。
               </p>
               {menus.length > 0 && (
-                <section className="space-y-2" data-testid="saved-venues">
-                  <h2 className="label-xs">存过的地方 · 点开直接看</h2>
+                <section className="space-y-2.5" data-testid="saved-venues">
+                  <h2 className="label-xs px-1">存过的地方 · 点开直接看</h2>
                   <div className="flex flex-wrap gap-2">
                     {menus.map((m) => (
-                      <button key={m.id} onClick={() => openSaved(m)} className="card px-3 py-2 text-left text-sm active:scale-[0.98]" data-testid="venue-chip">
+                      <button key={m.id} onClick={() => openSaved(m)} className="card press flex items-center gap-1.5 rounded-full py-2 pl-3.5 pr-2.5 text-left text-sm" data-testid="venue-chip">
                         <span className="font-medium">{m.name}</span>
-                        <span className="ml-1.5 text-xs text-ink-400">{m.items.length} 道</span>
+                        <span className="num text-xs text-ink-400">{m.items.length} 道</span>
+                        <IconChevron className="h-3.5 w-3.5 text-ink-300" />
                       </button>
                     ))}
                   </div>
                   {menus.some((m) => !m.starter) && (
-                    <button onClick={() => sharePlaces(menus)} className="text-xs font-medium text-brand-700" data-testid="share-all">
+                    <button onClick={() => sharePlaces(menus)} className="press flex items-center gap-1.5 px-1 text-xs font-medium text-ink-600 underline decoration-ink-300 underline-offset-4" data-testid="share-all">
+                      <IconShare className="h-3.5 w-3.5" />
                       把我存的地方分享给同学 · 对方不用再拍
                     </button>
                   )}
                 </section>
               )}
-              <section className="grid grid-cols-2 gap-2">
-                <label className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[1.25rem] bg-brand-600 px-2 py-4 text-center text-white shadow-[0_10px_24px_-12px_rgb(21_128_61/0.8)] transition active:scale-[0.97]">
+              <section className="grid grid-cols-2 gap-2.5">
+                <label className="btn-primary min-h-[7.5rem] cursor-pointer flex-col gap-1 rounded-[1.5rem] px-2 py-4 text-center">
                   <PhotoInput type="menu" onFile={onFile} />
-                  <span className="text-sm font-semibold">拍价目牌</span>
-                  <span className="text-[11px] leading-tight text-green-100">窗口、招牌、纸质菜单</span>
+                  <IconCamera className="h-7 w-7" />
+                  <span className="mt-1.5 text-[15px] font-semibold">拍价目牌</span>
+                  <span className="text-[11px] font-normal leading-tight text-white/60">窗口、招牌、纸质菜单</span>
                 </label>
-                <label className="card flex cursor-pointer flex-col items-center gap-1.5 px-2 py-4 text-center text-ink-900 transition active:scale-[0.97]">
+                <label className="card press flex min-h-[7.5rem] cursor-pointer flex-col items-center justify-center gap-1 px-2 py-4 text-center text-ink-900">
                   <PhotoInput type="menu" onFile={onFile} capture={false} testId="input-menu-file" />
-                  <span className="text-sm font-semibold">选菜单截图</span>
-                  <span className="text-[11px] leading-tight text-ink-400">美团 / 饿了么店铺页</span>
+                  <IconImage className="h-7 w-7 text-ink-700" />
+                  <span className="mt-1.5 text-[15px] font-semibold">选菜单截图</span>
+                  <span className="text-[11px] leading-tight text-ink-500">美团 / 饿了么店铺页</span>
                 </label>
               </section>
-            </>
+            </div>
           )}
 
           {mode === "meal" && (
-          <section className="grid grid-cols-3 gap-2">
-            {PHOTO_BUTTONS.map((b) => {
-              const primary = b.type === "receipt";
-              return (
-                <label
-                  key={b.type}
-                  className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-[1.25rem] px-2 py-4 text-center transition active:scale-[0.97] ${
-                    primary ? "bg-brand-600 text-white shadow-[0_10px_24px_-12px_rgb(21_128_61/0.8)]" : "card text-ink-900"
-                  }`}
-                >
-                  <PhotoInput type={b.type} onFile={onFile} />
-                  <span className={primary ? "text-white" : "text-brand-600"}>{b.icon}</span>
-                  <span className="text-sm font-semibold">{b.label}</span>
-                  <span className={`text-[11px] leading-tight ${primary ? "text-green-100" : "text-ink-400"}`}>{b.hint}</span>
-                </label>
-              );
-            })}
-          </section>
+            <section key="meal" className="rise grid grid-cols-3 gap-2.5">
+              {PHOTO_BUTTONS.map((b) => {
+                const primary = b.type === "receipt";
+                return (
+                  <label
+                    key={b.type}
+                    className={`min-h-[7.75rem] cursor-pointer flex-col gap-1 rounded-[1.5rem] px-2 py-4 text-center ${
+                      primary ? "btn-primary" : "card press flex items-center justify-center text-ink-900"
+                    }`}
+                  >
+                    <PhotoInput type={b.type} onFile={onFile} />
+                    <span className={primary ? "text-white" : "text-ink-700"}>{b.icon}</span>
+                    <span className="mt-1.5 text-[15px] font-semibold">{b.label}</span>
+                    <span className={`text-[11px] font-normal leading-tight ${primary ? "text-white/60" : "text-ink-500"}`}>{b.hint}</span>
+                  </label>
+                );
+              })}
+            </section>
           )}
 
           <section className="card p-4">
-            <div className="flex items-baseline justify-between">
-              <p className="text-sm font-medium text-ink-900">{mode === "day" ? "今天吃了什么" : mode === "menu" ? "或者把菜单打出来" : "或者说一句、打一句"}</p>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-[15px] font-semibold text-ink-900">{mode === "day" ? "今天吃了什么" : mode === "menu" ? "或者把菜单打出来" : "或者说一句、打一句"}</p>
               <span className="text-[11px] text-ink-400">{mode === "day" ? "一顿一个价格" : mode === "menu" ? "菜名 + 价格" : "带上价格更好"}</span>
             </div>
             <textarea
@@ -516,7 +492,7 @@ export default function LogPage() {
                 }
               }}
               placeholder={example}
-              className="input-base mt-2 resize-none bg-paper focus:bg-white"
+              className="input-base mt-3 resize-none leading-relaxed"
             />
             <div className="mt-3 flex items-center gap-3">
               <VoiceButton onStart={onVoiceStart} onText={onVoiceText} />
@@ -533,19 +509,29 @@ export default function LogPage() {
       )}
 
       {phase.kind === "loading" && (
-        <div className="card flex flex-col items-center gap-3 py-10 text-ink-400">
-          {phase.preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={phase.preview} alt="" className="max-h-48 rounded-xl object-contain" />
+        <div className="card rise flex flex-col items-center gap-4 px-5 py-10" data-testid="loading-card">
+          {phase.preview ? (
+            <div className="scan rounded-2xl shadow-[0_0_0_1px_rgb(19_21_19/0.08)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={phase.preview} alt="" className="block max-h-56 object-contain" />
+            </div>
+          ) : (
+            <div className="w-full max-w-[15rem] space-y-2.5" aria-hidden>
+              <div className="skeleton h-3 w-full" />
+              <div className="skeleton h-3 w-4/5" />
+              <div className="skeleton h-3 w-3/5" />
+            </div>
           )}
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-ink-100 border-t-brand-600" />
-          <p>{phase.inputType === "menu" ? "在读菜单…" : "AI 解析中…"}</p>
+          <p className="flex items-center gap-2 text-sm text-ink-500" role="status">
+            <span className="dots flex gap-1 text-ink-900" aria-hidden><i /><i /><i /></span>
+            {phase.inputType === "menu" ? "在读菜单…" : "AI 解析中…"}
+          </p>
         </div>
       )}
 
       {phase.kind === "error" && (
-        <div className="card space-y-4 p-4">
-          <p className="font-medium text-red-700">{phase.message}</p>
+        <div className="rise space-y-4 rounded-3xl bg-warn-50 p-4 shadow-[inset_0_0_0_1px_rgb(148_69_15/0.14)]" role="alert">
+          <p className="text-[15px] font-medium leading-relaxed text-warn-700">{phase.message}</p>
           <div className="flex gap-3">
             {phase.retryable && phase.inputType === "text" && (
               <button onClick={submitText} className="btn-primary flex-1 py-3">
@@ -598,44 +584,42 @@ export default function LogPage() {
       )}
 
       {phase.kind === "incoming" && (
-        <div className="space-y-4 rise" data-testid="incoming">
-          <div className="card space-y-3 p-4">
-            <h2 className="text-lg font-semibold">同学分享给你的菜单</h2>
+        <div className="stagger space-y-4" data-testid="incoming">
+          <div className="card space-y-3 p-5">
+            <h2 className="text-xl font-semibold tracking-tight">同学分享给你的菜单</h2>
             <ul className="divide-y divide-ink-100">
               {phase.menus.map((m) => (
-                <li key={m.name} className="flex items-baseline justify-between gap-2 py-2">
-                  <span className="min-w-0 truncate text-sm font-medium">{m.name}</span>
-                  <span className="shrink-0 text-xs text-ink-400">
+                <li key={m.name} className="flex items-baseline justify-between gap-2 py-2.5">
+                  <span className="min-w-0 truncate text-[15px] font-medium">{m.name}</span>
+                  <span className="num shrink-0 text-xs text-ink-500">
                     {m.items.length} 道{m.scanned_ts ? ` · 拍于 ${fmtDate(m.scanned_ts)}` : ""}
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-ink-400">
+            <p className="text-xs leading-relaxed text-ink-500">
               存下来之后,首页的清单每天会把这些地方的菜和你记过的一起按每块钱蛋白排,你不用再拍。价格可能已经变了,数字也没经过你核对;和你已存的地方同名的会被更新。
             </p>
           </div>
           <div className="flex gap-3">
-            <button onClick={() => setPhase({ kind: "input" })} className="btn-secondary flex-1 py-3">
+            <button onClick={() => setPhase({ kind: "input" })} className="btn-secondary flex-1 py-3.5">
               不用了
             </button>
-            <button onClick={() => acceptIncoming(phase.menus)} className="btn-primary flex-[2] py-3" data-testid="accept-incoming">
+            <button onClick={() => acceptIncoming(phase.menus)} className="btn-primary flex-[2] py-3.5" data-testid="accept-incoming">
               存下来
             </button>
           </div>
         </div>
       )}
 
-      {toast && (
-        <p className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit max-w-[90%] rounded-full bg-ink-900 px-4 py-2 text-center text-sm text-white shadow-lg rise" role="status">
-          {toast}
-        </p>
-      )}
-
       {phase.kind === "saved" && (
         <FeedbackCard feedback={phase.feedback} overspend={phase.overspend} currency={currency} onDone={() => router.push("/")} onMore={another} />
       )}
+
     </div>
+      {confirmNode}
+      <Toast message={toast} />
+    </>
   );
 }
 

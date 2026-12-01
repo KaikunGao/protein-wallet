@@ -36,7 +36,7 @@ export default function DbGuard() {
 
   if (state === "ok") return null;
   return (
-    <div className="mb-4 rounded-2xl border-2 border-dashed border-dining-700/40 bg-dining-100 p-4 text-sm text-dining-700" role="alert" data-testid="db-guard">
+    <div className="rise mb-4 rounded-3xl border border-dashed border-warn-700/35 bg-warn-50 p-4 text-sm leading-relaxed text-warn-700" role="alert" data-testid="db-guard">
       {state === "stale" ? (
         <p>
           <b>蛋白钱包在别的页面更新过了。</b>刷新一下这个页面再用。
@@ -51,7 +51,7 @@ export default function DbGuard() {
           </p>
         </>
       )}
-      <button onClick={() => window.location.reload()} className="mt-3 rounded-lg bg-dining-700 px-3 py-1.5 text-xs font-medium text-white">
+      <button onClick={() => window.location.reload()} className="press mt-3 rounded-xl bg-warn-700 px-3.5 py-2 text-xs font-medium text-white">
         刷新
       </button>
     </div>

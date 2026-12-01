@@ -4,18 +4,27 @@ export const CONF_LABEL: Record<Confidence, string> = { high: "高", medium: "�
 
 /** PRD: high = solid border; medium/low = dashed border. */
 export function confidenceBorder(conf: Confidence | null): string {
-  return conf === "high" ? "border-2 border-solid border-brand-500" : "border-2 border-dashed border-ink-200";
+  return conf === "high" ? "border-[1.5px] border-solid border-ink-900/80" : "border-[1.5px] border-dashed border-ink-300";
 }
 
-// One label per data tier so the user can see where a number came from.
-const SOURCE_STYLE: Record<Source, { label: string; cls: string }> = {
-  official_table: { label: "官方数据", cls: "bg-brand-100 text-brand-700" },
-  dining_menu: { label: "食堂菜单", cls: "bg-dining-100 text-dining-700" },
-  reference_table: { label: "参考数据·未核实", cls: "bg-sky-100 text-sky-800" },
-  visual_estimate: { label: "目测估算", cls: "bg-ink-100 text-ink-600" },
-  text_estimate: { label: "目测估算", cls: "bg-ink-100 text-ink-600" },
-  label: { label: "标签数据", cls: "bg-brand-100 text-brand-700" },
-  ingredient_table: { label: "食材表·未核实", cls: "bg-sky-100 text-sky-800" },
+// One label per data tier so the user can see where a number came from. The tier is told by
+// the dot, not by a background colour: lit = published numbers, half = a table nobody has
+// checked row by row, hollow = an estimate.
+type Tier = "lit" | "half" | "hollow";
+const SOURCE_STYLE: Record<Source, { label: string; tier: Tier }> = {
+  official_table: { label: "官方数据", tier: "lit" },
+  dining_menu: { label: "食堂菜单", tier: "lit" },
+  reference_table: { label: "参考数据·未核实", tier: "half" },
+  visual_estimate: { label: "目测估算", tier: "hollow" },
+  text_estimate: { label: "目测估算", tier: "hollow" },
+  label: { label: "标签数据", tier: "lit" },
+  ingredient_table: { label: "食材表·未核实", tier: "half" },
+};
+
+const DOT: Record<Tier, string> = {
+  lit: "bg-lume shadow-[0_0_0_1px_rgb(61_100_16/0.55)]",
+  half: "bg-[linear-gradient(90deg,var(--color-ink-500)_50%,transparent_50%)] shadow-[0_0_0_1px_var(--color-ink-500)]",
+  hollow: "shadow-[0_0_0_1px_var(--color-ink-400)]",
 };
 
 export default function ConfidenceBadge({
@@ -28,7 +37,8 @@ export default function ConfidenceBadge({
   if (!confidence) return null;
   const s = SOURCE_STYLE[source ?? "visual_estimate"] ?? SOURCE_STYLE.visual_estimate;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${s.cls}`}>
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-50 py-0.5 pl-2 pr-2.5 text-[11px] font-medium tracking-normal text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]">
+      <i className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[s.tier]}`} aria-hidden />
       {s.label} · 置信度{CONF_LABEL[confidence]}
     </span>
   );

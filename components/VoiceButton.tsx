@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IconMic, IconStop } from "@/components/ui/icons";
 
 // Minimal typing of the Web Speech API (Chrome, Edge, iOS/macOS Safari). Not in
 // every TS DOM lib, so declared here. Firefox has no implementation: the button
@@ -105,17 +106,14 @@ export default function VoiceButton({
         aria-pressed={listening}
         aria-label={listening ? "停止录音" : "按一下开始说话"}
         data-testid="voice-button"
-        className={`relative flex h-12 w-12 items-center justify-center rounded-full transition ${
-          listening ? "bg-red-500 text-white shadow-lg" : "bg-zinc-900 text-white"
+        className={`press relative flex h-12 w-12 items-center justify-center rounded-full ${
+          listening ? "bg-danger text-white" : "bg-ink-50 text-ink-900 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.08)]"
         }`}
       >
-        {listening && <span className="absolute inset-0 animate-ping rounded-full bg-red-400 opacity-60" />}
-        <svg viewBox="0 0 24 24" className="relative h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <rect x="9" y="3" width="6" height="11" rx="3" />
-          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
-        </svg>
+        {listening && <span className="absolute inset-0 rounded-full bg-danger [animation:ping-soft_1.4s_ease-out_infinite]" />}
+        {listening ? <IconStop className="relative h-6 w-6" /> : <IconMic className="relative h-[22px] w-[22px]" />}
       </button>
-      {error && <p className="mt-1 text-center text-[11px] text-red-600">{error}</p>}
+      {error && <p className="mt-1 max-w-[8rem] text-center text-[11px] leading-tight text-danger">{error}</p>}
     </div>
   );
 }

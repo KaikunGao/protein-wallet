@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import ConfidenceBadge from "./ConfidenceBadge";
+import Segmented from "@/components/ui/Segmented";
+import { IconShare, IconTrash } from "@/components/ui/icons";
 import { MENU_TOP, rankMenu, type MenuItem, type MenuSort, type RankedDish } from "@/lib/menu-rank";
 import { cpgUnit, fmtMoney, type Currency } from "@/lib/money";
 
@@ -50,28 +52,34 @@ export default function MenuRanking({
     <button
       key={d.id}
       onClick={() => onPick(d, i + 1, sort)}
-      className={`flex w-full items-center gap-3 text-left active:opacity-70 ${strong ? "card p-3" : "py-2.5"}`}
+      className={`flex w-full items-center gap-3 text-left ${strong ? "card press p-3.5" : "rounded-2xl px-2 py-3 transition-colors hover:bg-ink-50 active:bg-ink-100"}`}
       data-testid="menu-row"
     >
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i === 0 ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600"}`}>{i + 1}</span>
+      <span
+        className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+          i === 0 ? "bg-ink-900 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
+        }`}
+      >
+        {i + 1}
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{d.name}</span>
-        <span className="block text-xs text-ink-400">
+        <span className="block truncate text-[15px] font-medium">{d.name}</span>
+        <span className="num mt-0.5 block text-xs text-ink-500">
           {fmtMoney(d.price ?? 0, currency)} · 蛋白 {d.protein_low_g}–{d.protein_high_g} g
           {d.over ? " · 超出今天额度" : ""}
         </span>
         {strong && (
-          <span className="mt-1 block">
+          <span className="mt-1.5 block">
             <ConfidenceBadge confidence={d.confidence} source={d.source} />
           </span>
         )}
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-base font-semibold tabular-nums">
+        <span className="num block text-[17px] font-semibold leading-tight">
           {d.cpg.toFixed(1)}
-          <span className="text-xs font-normal text-ink-400">{unit}</span>
+          <span className="ml-0.5 text-[11px] font-normal tracking-normal text-ink-400">{unit}</span>
         </span>
-        <span className="block text-[11px] tabular-nums text-ink-400">
+        <span className="num mt-0.5 block text-[11px] text-ink-400">
           {Math.round(d.cpgLow)}–{Math.round(d.cpgHigh)}
         </span>
       </span>
@@ -79,9 +87,9 @@ export default function MenuRanking({
   );
 
   return (
-    <div className="space-y-4 rise" data-testid="menu-ranking">
+    <div className="stagger space-y-4" data-testid="menu-ranking">
       {/* 每日清单: the menu is kept as a place, so the home page can rank it every day without a photo. */}
-      <div className="card p-3" data-testid="venue-bar">
+      <div className="card p-4" data-testid="venue-bar">
         <div className="flex items-center gap-2">
           <span className="label-xs shrink-0">已存为</span>
           <input
@@ -91,19 +99,20 @@ export default function MenuRanking({
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur();
             }}
-            className="input-base py-1.5 text-sm"
+            className="input-base min-w-0 py-2 text-sm font-medium"
             aria-label="地点名称"
           />
           {onShare && (
-            <button onClick={onShare} className="shrink-0 rounded-lg bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700" data-testid="share-venue">
+            <button onClick={onShare} className="press flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink-900 px-3 text-xs font-medium text-white" data-testid="share-venue">
+              <IconShare className="h-3.5 w-3.5" />
               分享
             </button>
           )}
-          <button onClick={onDelete} className="shrink-0 px-1 text-xs text-ink-400">
-            删除
+          <button onClick={onDelete} className="press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-500" aria-label="删除">
+            <IconTrash className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-2 text-xs text-ink-400" data-testid="venue-note">
+        <p className="mt-2.5 text-xs leading-relaxed text-ink-500" data-testid="venue-note">
           {origin === "starter"
             ? "内置的起步清单:超市能买到的基础食材,价格是参考价,以你那里的为准。用不上可以删掉,删了不会再出现。"
             : origin === "shared"
@@ -113,53 +122,50 @@ export default function MenuRanking({
       </div>
 
       <div>
-        <p className="text-sm text-ink-600" data-testid="menu-summary">
+        <p className="num px-1 text-sm leading-relaxed text-ink-600" data-testid="menu-summary">
           读出 {items.length} 道,{ranked.length} 道有价格和蛋白来源,能排。
           {deficit != null && spendable != null && deficit > 0
             ? ` 今天还差 ${Math.round(deficit)} g,${over != null && over > 0 ? `今天已花超 ${fmtMoney(over, currency)}` : `还能花 ${fmtMoney(spendable, currency)}`}。`
             : ""}
         </p>
-        <div className="mt-3 flex rounded-2xl bg-ink-100 p-1" role="tablist">
-          {(["cpg", "protein"] as MenuSort[]).map((s) => (
-            <button
-              key={s}
-              role="tab"
-              aria-selected={sort === s}
-              onClick={() => setSort(s)}
-              className={`flex-1 rounded-xl py-2 text-sm transition ${sort === s ? "bg-white font-semibold text-ink-900 shadow-sm" : "text-ink-600"}`}
-            >
-              {s === "cpg" ? "按每块钱蛋白" : "按每份蛋白"}
-            </button>
-          ))}
+        <div className="mt-3">
+          <Segmented
+            value={sort}
+            options={[
+              { value: "cpg", label: "按每块钱蛋白" },
+              { value: "protein", label: "按每份蛋白" },
+            ]}
+            onChange={setSort}
+          />
         </div>
       </div>
 
       {ranked.length === 0 ? (
-        <p className="card p-4 text-sm text-ink-400">这张菜单上没有读到带价格又有蛋白的菜。换个角度重拍,或者把菜名和价格打出来。</p>
+        <p className="card-quiet border border-dashed border-ink-200 p-5 text-sm leading-relaxed text-ink-500">这张菜单上没有读到带价格又有蛋白的菜。换个角度重拍,或者把菜名和价格打出来。</p>
       ) : (
-        <section className="space-y-2">
-          <h2 className="label-xs">{sort === "cpg" ? "每块钱蛋白最多的三样" : "每份蛋白最多的三样"} · 点一样去确认并记上</h2>
+        <section className="space-y-2.5">
+          <h2 className="label-xs px-1">{sort === "cpg" ? "每块钱蛋白最多的三样" : "每份蛋白最多的三样"} · 点一样去确认并记上</h2>
           {top.map((d, i) => row(d, i, true))}
         </section>
       )}
 
       {rest.length > 0 && (
-        <section className="card px-4 py-1">
-          <ol className="divide-y divide-ink-100">{rest.map((d, i) => <li key={d.id}>{row(d, i + MENU_TOP, false)}</li>)}</ol>
+        <section className="card px-2 py-1">
+          <ol>{rest.map((d, i) => <li key={d.id} className="border-t border-ink-100 first:border-t-0">{row(d, i + MENU_TOP, false)}</li>)}</ol>
         </section>
       )}
 
       {unranked.length > 0 && (
-        <p className="text-xs text-ink-400" data-testid="menu-unranked">
+        <p className="px-1 text-xs leading-relaxed text-ink-500" data-testid="menu-unranked">
           没排进来的 {unranked.length} 样(没读到价格、纯主食或纯蔬菜、或几乎没有蛋白):{unranked.map((u) => u.name).join("、")}
         </p>
       )}
 
-      <p className="text-xs text-ink-400">
+      <p className="px-1 text-xs leading-relaxed text-ink-400">
         顺序是按 {unit} 算出来的,不是推荐。右边小字是 {unit} 的区间:菜单上看不到份量,数字是按菜名估的,区间越宽越没把握。
       </p>
 
-      <button onClick={onBack} className="btn-secondary w-full py-3">
+      <button onClick={onBack} className="btn-secondary w-full py-3.5">
         换一张菜单
       </button>
     </div>

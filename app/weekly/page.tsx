@@ -8,6 +8,12 @@ import { CURRENCIES, currencyOf } from "@/lib/money";
 import { renderWeeklyShareImage } from "@/lib/share-image";
 import { buildWeeklyReport, type WeeklyReport } from "@/lib/weekly";
 import type { Settings } from "@/lib/types";
+import Wallet from "@/components/Wallet";
+import CountUp from "@/components/ui/CountUp";
+import PageHeader from "@/components/ui/PageHeader";
+import PageSkeleton from "@/components/ui/Skeleton";
+import Toast from "@/components/ui/Toast";
+import { IconChevron, IconChevronLeft, IconShare } from "@/components/ui/icons";
 
 export default function WeeklyPage() {
   const [offset, setOffset] = useState(0); // 0 = this week, -1 = last week
@@ -40,9 +46,9 @@ export default function WeeklyPage() {
     void load(offset).then(() => logEvent("page_open", { page: "weekly", offset }));
   }, [load, offset]);
 
-  if (settings === undefined) return <p className="py-8 text-ink-400">加载中…</p>;
-  if (settings === null) return <p className="py-8 text-ink-400">先在今日页完成设置。</p>;
-  if (!report) return <p className="py-8 text-ink-400">加载中…</p>;
+  if (settings === undefined) return <PageSkeleton />;
+  if (settings === null) return <p className="card-quiet mt-6 p-5 text-center text-sm text-ink-500">先在今日页完成设置。</p>;
+  if (!report) return <PageSkeleton />;
 
   const pctSpent = report.budget > 0 ? Math.min(100, (100 * report.spend) / report.budget) : 0;
   const over = report.spend > report.budget;
@@ -90,56 +96,98 @@ export default function WeeklyPage() {
     a.remove();
   }
 
+  // Bars share one scale: the tallest of the target and the week's best day, with headroom.
+  const target = settings.protein_target_g;
+  const scale = Math.max(target, ...report.days.map((d) => d.proteinMid ?? 0)) * 1.12 || 1;
+  const maxCpg = Math.max(...report.ranking.map((r) => r.cpg), 1);
+
   return (
-    <div className="space-y-5 py-2">
-      <header className="flex items-end justify-between">
-        <div>
-          <p className="label-xs">周报</p>
-          <h1 className="text-2xl font-bold tracking-tight tabular-nums" data-testid="week-range">
-            {fmtDate(report.weekStart)} – {fmtDate(addDays(report.weekEnd, -1))}
-          </h1>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button onClick={() => setOffset((o) => o - 1)} className="btn-secondary h-9 w-9 text-lg leading-none" aria-label="上一周">‹</button>
-          <button onClick={() => setOffset((o) => Math.min(0, o + 1))} disabled={offset === 0} className="btn-secondary h-9 w-9 text-lg leading-none disabled:opacity-30" aria-label="下一周">›</button>
-        </div>
-      </header>
+    <>
+    <div className="stagger space-y-5 py-2">
+      <PageHeader
+        label="周报"
+        title={`${fmtDate(report.weekStart)} – ${fmtDate(addDays(report.weekEnd, -1))}`}
+        titleTestId="week-range"
+        right={
+          <div className="glass flex items-center rounded-full p-1">
+            <button onClick={() => setOffset((o) => o - 1)} className="press flex h-8 w-8 items-center justify-center rounded-full text-ink-700 active:bg-ink-900/5" aria-label="上一周">
+              <IconChevronLeft className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              onClick={() => setOffset((o) => Math.min(0, o + 1))}
+              disabled={offset === 0}
+              className="press flex h-8 w-8 items-center justify-center rounded-full text-ink-700 active:bg-ink-900/5 disabled:opacity-25"
+              aria-label="下一周"
+            >
+              <IconChevron className="h-[18px] w-[18px]" />
+            </button>
+          </div>
+        }
+      />
 
       {/* 1. spend vs budget */}
-      <section className="card-hero p-5" data-testid="mod-spend">
-        <p className="text-xs text-white/75">本周花销 vs 预算</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums">
-          {money(report.spend)}
-          <span className="ml-2 text-base font-normal text-white/75">/ {money(report.budget)}</span>
+      <Wallet key={`spend-${offset}`} className="p-5" data-testid="mod-spend">
+        <p className="text-[11px] tracking-[0.14em] text-white/45">本周花销 vs 预算</p>
+        <p className="num mt-2 text-[2.6rem] font-semibold leading-none tracking-tight">
+          <CountUp value={report.spend} format={money} />
+          <span className="ml-2 text-base font-normal tracking-normal text-white/50">/ {money(report.budget)}</span>
         </p>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/25">
-          <div className={`h-full rounded-full ${over ? "bg-red-300" : "bg-white"}`} style={{ width: `${pctSpent}%` }} />
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/12">
+          <div
+            className={`h-full rounded-full ${over ? "bg-warn-400" : "bg-gradient-to-r from-white to-lume"}`}
+            style={{ width: `${pctSpent}%`, transition: "width .9s cubic-bezier(0.16, 1, 0.3, 1)" }}
+          />
         </div>
-        <p className="mt-2 text-sm text-white/90">
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="wallet-pane px-3 py-2.5">
+            <p className="text-[11px] text-white/50">{over ? "超出" : "还剩"}</p>
+            <p className={`num mt-0.5 text-lg font-semibold ${over ? "text-warn-400" : ""}`}>{money(Math.abs(report.budget - report.spend))}</p>
+          </div>
+          <div className="wallet-pane px-3 py-2.5">
+            <p className="text-[11px] text-white/50">每克蛋白平均</p>
+            <p className="num mt-0.5 text-lg font-semibold">
+              {report.avgCpg != null ? report.avgCpg.toFixed(1) : "—"}
+              <span className="ml-1 text-xs font-normal tracking-normal text-white/50">{CURRENCIES[cur].minor}</span>
+            </p>
+          </div>
+        </div>
+        {/* The same sentence as before the redesign, for screen readers and for anything that reads this card as text. */}
+        <p className="sr-only">
           {over ? `超出 ${money(report.spend - report.budget)}` : `还剩 ${money(report.budget - report.spend)}`}
           {report.avgCpg != null && ` · 每克蛋白平均 ${report.avgCpg.toFixed(1)}${CURRENCIES[cur].minor}`}
         </p>
-      </section>
+      </Wallet>
 
       {/* 2. protein days */}
       <section className="card p-4" data-testid="mod-protein">
-        <p className="label-xs">蛋白质达标天数 · 目标 {settings.protein_target_g} g/天</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums">
+        <p className="label-xs">蛋白质达标天数 · 目标 {target} g/天</p>
+        <p className="num mt-1.5 text-[2rem] font-semibold leading-none tracking-tight">
           {report.daysMet}
-          <span className="ml-1 text-base font-normal text-ink-400">天达标 / {report.daysRecorded} 天有记录</span>
+          <span className="ml-1.5 text-sm font-normal tracking-normal text-ink-500">天达标 / {report.daysRecorded} 天有记录</span>
         </p>
-        <div className="mt-3 grid grid-cols-7 gap-1.5">
-          {report.days.map((d) => (
-            <div
-              key={d.key}
-              className={`rounded-xl py-2 text-center text-xs ${
-                d.proteinMid == null ? "bg-ink-100/60 text-ink-200" : d.met ? "bg-brand-100 text-brand-700" : "bg-ink-100 text-ink-600"
-              }`}
-            >
-              <div>{d.label}</div>
-              <div className="mt-0.5 font-semibold tabular-nums">{d.proteinMid == null ? "–" : Math.round(d.proteinMid)}</div>
-            </div>
-          ))}
+        <div className="relative mt-3 grid h-36 grid-cols-7 gap-2 pt-5">
+          {/* the target, as a line the bars either reach or do not */}
+          <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-ink-300" style={{ bottom: `calc(1.5rem + ${target / scale} * (100% - 2.75rem))` }} aria-hidden />
+          {report.days.map((d, i) => {
+            const none = d.proteinMid == null;
+            const h = none ? 0 : Math.max(0.04, (d.proteinMid ?? 0) / scale);
+            return (
+              <div key={d.key} className="flex h-full flex-col items-center">
+                <div className="relative w-full flex-1">
+                  <div className="absolute inset-x-0 bottom-0" style={{ height: none ? "3px" : `${h * 100}%` }}>
+                    <span className={`num absolute inset-x-0 bottom-full mb-1 text-center text-[11px] font-semibold leading-4 ${none ? "text-ink-300" : d.met ? "text-ink-900" : "text-ink-500"}`}>
+                      {none ? "–" : Math.round(d.proteinMid ?? 0)}
+                    </span>
+                    <div
+                      className={`h-full w-full origin-bottom rounded-lg ${none ? "bg-ink-100" : d.met ? "bg-ink-900" : "bg-ink-300"}`}
+                      style={{ animation: `grow .7s cubic-bezier(0.16, 1, 0.3, 1) ${0.15 + i * 0.04}s both` }}
+                    />
+                  </div>
+                </div>
+                <span className="mt-2 h-4 text-[11px] leading-4 text-ink-500">{d.label}</span>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -147,35 +195,50 @@ export default function WeeklyPage() {
       <section className="card p-4" data-testid="mod-rank">
         <p className="label-xs">蛋白质单价排行榜 · {cpgUnit(cur)},越低越划算</p>
         {report.ranking.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-400">本周还没有带金额和蛋白质的记录。</p>
+          <p className="mt-2 text-sm text-ink-500">本周还没有带金额和蛋白质的记录。</p>
         ) : (
-          <ol className="mt-2 divide-y divide-ink-100">
+          <ol className="mt-1">
             {report.ranking.map((r, i) => (
-              <li key={`${r.merchant}|${r.name}`} className="flex items-center gap-3 py-2.5" data-testid="rank-row">
-                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i === 0 ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600"}`}>{i + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{r.name}</p>
-                  <p className="text-xs text-ink-400">
-                    {r.merchant ?? "无商家"} · {r.times} 次 · {money(r.amount)} / 约 {Math.round(r.proteinMid)} g
-                  </p>
+              <li key={`${r.merchant}|${r.name}`} className="border-t border-ink-100 py-3 first:border-t-0" data-testid="rank-row">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`num flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                      i === 0 ? "bg-ink-900 text-white" : "text-ink-500 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.12)]"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium">{r.name}</p>
+                    <p className="num mt-0.5 truncate text-xs text-ink-500">
+                      {r.merchant ?? "无商家"} · {r.times} 次 · {money(r.amount)} / 约 {Math.round(r.proteinMid)} g
+                    </p>
+                  </div>
+                  <span className="num text-[17px] font-semibold">
+                    {r.cpg.toFixed(1)}
+                    <span className="ml-0.5 text-[11px] font-normal tracking-normal text-ink-400">{cpgUnit(cur)}</span>
+                  </span>
                 </div>
-                <span className="text-base font-semibold tabular-nums">{r.cpg.toFixed(1)}<span className="text-xs font-normal text-ink-400">{cpgUnit(cur)}</span></span>
+                {/* shorter = cheaper */}
+                <div className="ml-10 mt-2 h-[3px] overflow-hidden rounded-full bg-ink-100" aria-hidden>
+                  <div className={`h-full rounded-full ${i === 0 ? "bg-ink-900" : "bg-ink-400"}`} style={{ width: `${Math.max(4, (100 * r.cpg) / maxCpg)}%` }} />
+                </div>
               </li>
             ))}
           </ol>
         )}
         {report.supplement && (
-          <div className="mt-3 flex items-center gap-3 rounded-xl bg-ink-100/70 px-3 py-2.5" data-testid="supplement-row">
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-ink-600">补剂</span>
+          <div className="mt-2 flex items-center gap-3 rounded-2xl bg-ink-50 px-3 py-3 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.05)]" data-testid="supplement-row">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.08)]">补剂</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{report.supplement.name}</p>
-              <p className="text-xs text-ink-400">
+              <p className="truncate text-[15px] font-medium">{report.supplement.name}</p>
+              <p className="num mt-0.5 text-xs text-ink-500">
                 {report.supplement.times} 次 · {report.supplement.amount > 0 ? `${money(report.supplement.amount)} / ` : ""}约 {Math.round(report.supplement.proteinMid)} g · 单列,不参与排名
               </p>
             </div>
-            <span className="text-base font-semibold tabular-nums">
+            <span className="num text-[17px] font-semibold">
               {report.supplement.cpg != null ? report.supplement.cpg.toFixed(1) : "—"}
-              <span className="text-xs font-normal text-ink-400">{cpgUnit(cur)}</span>
+              <span className="ml-0.5 text-[11px] font-normal tracking-normal text-ink-400">{cpgUnit(cur)}</span>
             </span>
           </div>
         )}
@@ -184,29 +247,29 @@ export default function WeeklyPage() {
       {/* 4. vs last week */}
       <section className="card p-4" data-testid="mod-delta">
         <p className="label-xs">与上周相比</p>
-        <p className="mt-1 text-sm">{report.delta}</p>
+        <p className="num mt-1.5 text-[15px] leading-relaxed">{report.delta}</p>
       </section>
 
       {/* 5. did the numbers change a decision? One tap, no judgement either way. */}
       {report.daysRecorded > 0 && (
         <section className="card p-4" data-testid="mod-decision">
           <p className="label-xs">一个问题</p>
-          <p className="mt-1 text-sm">这周有没有因为看到这些数字,换过一次吃的地方或点的东西?</p>
-          <div className="mt-3 flex gap-3">
+          <p className="mt-1.5 text-[15px] leading-relaxed">这周有没有因为看到这些数字,换过一次吃的地方或点的东西?</p>
+          <div className="mt-3 flex gap-2.5">
             {([true, false] as const).map((v) => (
               <button
                 key={String(v)}
                 onClick={() => answer(v)}
                 aria-pressed={changed === v}
-                className={`flex-1 rounded-xl py-2.5 text-sm transition ${
-                  changed === v ? "bg-ink-900 font-semibold text-white" : "bg-ink-100 text-ink-600"
+                className={`press flex-1 rounded-2xl py-3 text-sm ${
+                  changed === v ? "bg-ink-900 font-semibold text-white shadow-[0_10px_18px_-12px_rgb(19_21_19/0.7)]" : "bg-ink-50 text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
                 }`}
               >
                 {v ? "换过" : "没换过"}
               </button>
             ))}
           </div>
-          {changed != null && <p className="mt-2 text-xs text-ink-400">已记下,可以再点改。</p>}
+          {changed != null && <p className="rise mt-2.5 text-xs text-ink-500">已记下,可以再点改。</p>}
         </section>
       )}
 
@@ -214,24 +277,23 @@ export default function WeeklyPage() {
       <section className="card p-4" data-testid="mod-share">
         <p className="label-xs">分享</p>
         {share ? (
-          <div className="mt-2 space-y-3">
+          <div className="rise mt-2.5 space-y-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={share.url} alt="周报分享图" className="w-full rounded-2xl border border-ink-100" data-testid="share-preview" />
-            <div className="flex gap-3">
-              <button onClick={makeImage} className="btn-secondary flex-1 py-2.5 text-sm">重新生成</button>
-              <button onClick={shareImage} className="btn-primary flex-[2] py-2.5 text-sm">分享 / 保存图片</button>
+            <img src={share.url} alt="周报分享图" className="w-full rounded-2xl shadow-[0_0_0_1px_rgb(19_21_19/0.08)]" data-testid="share-preview" />
+            <div className="flex gap-2.5">
+              <button onClick={makeImage} className="btn-secondary flex-1 py-3 text-sm">重新生成</button>
+              <button onClick={shareImage} className="btn-primary flex-[2] py-3 text-sm">分享 / 保存图片</button>
             </div>
           </div>
         ) : (
-          <button onClick={makeImage} disabled={busy} className="btn-primary mt-2 w-full py-3" data-testid="share-button">
+          <button onClick={makeImage} disabled={busy} className="btn-primary mt-2.5 w-full py-3.5" data-testid="share-button">
+            {!busy && <IconShare className="h-[18px] w-[18px]" />}
             {busy ? "生成中…" : "生成周报分享图"}
           </button>
         )}
       </section>
-
-      {msg && (
-        <p className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit rounded-full bg-ink-900 px-4 py-2 text-sm text-white shadow-lg" role="status">{msg}</p>
-      )}
     </div>
+      <Toast message={msg} />
+    </>
   );
 }

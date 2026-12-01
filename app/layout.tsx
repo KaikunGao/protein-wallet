@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import AppScroll from "@/components/AppScroll";
 import BottomNav from "@/components/BottomNav";
 import DbGuard from "@/components/DbGuard";
+import { Mark } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   title: "蛋白钱包",
@@ -26,20 +28,37 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#15803d",
+  themeColor: "#f2f1ed", // the paper colour, so the status bar and the page read as one surface
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN" className="h-full antialiased">
-      <body className="min-h-full bg-paper text-ink-900">
-        {/* DECISION: single column, max 400px wide, phone-first per PRD */}
-        <div className="mx-auto flex min-h-dvh w-full max-w-[400px] flex-col">
-          <main className="flex-1 px-4 pb-24 pt-[max(1rem,env(safe-area-inset-top))]">
-            <DbGuard />
-            {children}
-          </main>
-          <BottomNav />
+      <body className="min-h-full text-ink-900">
+        <div className="ambient" aria-hidden />
+        {/* DECISION: single column, phone-first per PRD. On wide screens the same column sits
+            in a glass frame in the middle of the page (see .stage / .frame / .shell in globals.css). */}
+        <div className="stage">
+          <p className="stage-note stage-note--tl" aria-hidden>
+            <span className="flex items-center gap-2 text-sm font-semibold tracking-wide text-ink-900">
+              <Mark className="h-5 w-5" />
+              蛋白钱包
+            </span>
+            <span className="mt-1 block">每一块钱换到多少克蛋白质</span>
+          </p>
+          <div className="frame">
+            <div className="shell">
+              <AppScroll>
+                <DbGuard />
+                {children}
+              </AppScroll>
+              <BottomNav />
+            </div>
+          </div>
+          <p className="stage-note stage-note--br" aria-hidden>
+            为手机设计
+            <span className="block text-ink-400">数据只存在这台设备的浏览器里</span>
+          </p>
         </div>
       </body>
     </html>

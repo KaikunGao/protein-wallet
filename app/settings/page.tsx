@@ -15,6 +15,9 @@ import type { ExportBundle, Settings } from "@/lib/types";
 import { CURRENCIES, DEFAULT_CURRENCY, cpgUnit, fmtMoney } from "@/lib/money";
 import { demoActive, enterDemo, exitDemo } from "@/lib/demo-mode";
 import { presetCpg, scoopPrice } from "@/lib/supplement";
+import PageHeader from "@/components/ui/PageHeader";
+import PageSkeleton from "@/components/ui/Skeleton";
+import Toast from "@/components/ui/Toast";
 
 export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
@@ -130,22 +133,23 @@ export default function SettingsPage() {
     }
   }
 
-  if (!loaded) return <p className="py-8 text-ink-400">加载中…</p>;
+  if (!loaded) return <PageSkeleton hero={false} />;
 
   return (
-    <div className="space-y-5 py-2">
-      <header>
-        <p className="label-xs">设置</p>
-        <h1 className="text-2xl font-bold tracking-tight">你的目标和预算</h1>
-      </header>
+    <>
+    <div className="stagger space-y-5 py-2">
+      <PageHeader label="设置" title="你的目标和预算" />
 
       <Section title="身体与目标">
-        <Field label="体重 (kg,可选)">
-          <input inputMode="decimal" value={weight} onChange={(e) => onWeightChange(e.target.value)} placeholder="例如 70" className="input-base" />
-        </Field>
-        <Field label="每日蛋白质目标 (g)" hint="默认按体重 ×1.6;没填体重则 100g">
-          <input inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="100" className="input-base" />
-        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="体重 (kg,可选)">
+            <input inputMode="decimal" value={weight} onChange={(e) => onWeightChange(e.target.value)} placeholder="例如 70" className="input-base num" />
+          </Field>
+          <Field label="每日蛋白质目标 (g)">
+            <input inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="100" className="input-base num" />
+          </Field>
+        </div>
+        <p className="text-xs text-ink-500">默认按体重 ×1.6;没填体重则 100g</p>
       </Section>
 
       <Section title="钱">
@@ -153,12 +157,12 @@ export default function SettingsPage() {
           label={`每天饮食预算 (${sym})`}
           hint={`${Number(budget) > 0 ? `一周约 ${fmtMoney(weeklyFromDaily(Number(budget), existing?.weekly_budget_usd))}。` : ""}可以花超,花超了首页会提醒。`}
         >
-          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如 40" className="input-base" data-testid="budget-input" />
+          <input inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="例如 40" className="input-base num text-lg font-semibold" data-testid="budget-input" />
         </Field>
       </Section>
 
       <Section title="蛋白粉(可选)">
-        <p className="text-xs text-ink-400">
+        <p className="text-xs leading-relaxed text-ink-500">
           照着罐子上的标签填一次,首页就多一个「记一勺」。周报里补剂单列一行,不和食物排名。
         </p>
         <Field label="名称">
@@ -166,20 +170,20 @@ export default function SettingsPage() {
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="每勺蛋白 (g)">
-            <input inputMode="decimal" value={wheyProtein} onChange={(e) => setWheyProtein(e.target.value)} placeholder="24" className="input-base" aria-label="每勺蛋白" />
+            <input inputMode="decimal" value={wheyProtein} onChange={(e) => setWheyProtein(e.target.value)} placeholder="24" className="input-base num" aria-label="每勺蛋白" />
           </Field>
           <Field label="每勺热量 (kcal,可选)">
-            <input inputMode="numeric" value={wheyKcal} onChange={(e) => setWheyKcal(e.target.value)} placeholder="120" className="input-base" aria-label="每勺热量" />
+            <input inputMode="numeric" value={wheyKcal} onChange={(e) => setWheyKcal(e.target.value)} placeholder="120" className="input-base num" aria-label="每勺热量" />
           </Field>
           <Field label={`整桶价格 (${sym})`}>
-            <input inputMode="decimal" value={wheyPrice} onChange={(e) => setWheyPrice(e.target.value)} placeholder="189" className="input-base" aria-label="整桶价格" />
+            <input inputMode="decimal" value={wheyPrice} onChange={(e) => setWheyPrice(e.target.value)} placeholder="189" className="input-base num" aria-label="整桶价格" />
           </Field>
           <Field label="整桶勺数">
-            <input inputMode="numeric" value={wheyScoops} onChange={(e) => setWheyScoops(e.target.value)} placeholder="25" className="input-base" aria-label="整桶勺数" />
+            <input inputMode="numeric" value={wheyScoops} onChange={(e) => setWheyScoops(e.target.value)} placeholder="25" className="input-base num" aria-label="整桶勺数" />
           </Field>
         </div>
         {wheyDraft.protein_g > 0 && (
-          <p className="text-sm text-ink-600" data-testid="whey-summary">
+          <p className="rise num rounded-2xl bg-ink-50 px-3.5 py-2.5 text-sm text-ink-600" data-testid="whey-summary">
             {perScoop != null && wheyCpg != null
               ? `每勺约 ${fmtMoney(perScoop)},${wheyCpg.toFixed(1)}${cpgUnit()}。`
               : "没填价格和勺数:这一勺只记蛋白,不记钱。"}
@@ -187,18 +191,18 @@ export default function SettingsPage() {
         )}
       </Section>
 
-      <button onClick={onSave} disabled={!budget} className="btn-primary w-full py-3">
+      <button onClick={onSave} disabled={!budget} className="btn-primary w-full py-3.5" data-testid="save-settings">
         保存
       </button>
 
       <Section title="示例">
-        <p className="text-sm text-ink-600">
+        <p className="text-sm leading-relaxed text-ink-600">
           第一次打开的人(比如面试官)看到的是一份示例:13 张真实外卖订单解析后的样子。示例单独存放,不会碰你自己的记录。直接发给别人的链接是
           <span className="break-all font-medium text-ink-900"> /?demo=1</span>。
         </p>
         <button
           onClick={() => (demoActive() ? exitDemo() : void enterDemo())}
-          className="btn-secondary w-full py-2.5 text-sm"
+          className="btn-secondary w-full py-3 text-sm"
           data-testid="demo-toggle"
         >
           {existing?.demo ? "退出示例,回到我的数据" : "看示例"}
@@ -206,12 +210,12 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="数据">
-        <p className="text-sm text-ink-600" data-testid="counts">
+        <p className="num text-sm leading-relaxed text-ink-600" data-testid="counts">
           本机共 {counts.meals} 条记录、{counts.events} 条事件。数据只存在这台设备的浏览器里,建议定期导出。
         </p>
-        <div className="flex gap-3">
-          <button onClick={onExport} className="btn-secondary flex-1 py-2.5 text-sm">导出 JSON</button>
-          <button onClick={() => fileRef.current?.click()} className="btn-secondary flex-1 py-2.5 text-sm">导入 JSON</button>
+        <div className="flex gap-2.5">
+          <button onClick={onExport} className="btn-secondary flex-1 py-3 text-sm">导出 JSON</button>
+          <button onClick={() => fileRef.current?.click()} className="btn-secondary flex-1 py-3 text-sm">导入 JSON</button>
           <input
             ref={fileRef}
             type="file"
@@ -226,20 +230,16 @@ export default function SettingsPage() {
           />
         </div>
       </Section>
-
-      {msg && (
-        <p className="fixed inset-x-0 bottom-24 z-30 mx-auto w-fit rounded-full bg-ink-900 px-4 py-2 text-sm text-white shadow-lg rise" role="status">
-          {msg}
-        </p>
-      )}
     </div>
+      <Toast message={msg} />
+    </>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="card space-y-3 p-4">
-      <h2 className="text-sm font-semibold text-ink-900">{title}</h2>
+    <section className="card space-y-3.5 p-4">
+      <h2 className="text-[17px] font-semibold tracking-tight text-ink-900">{title}</h2>
       {children}
     </section>
   );
@@ -248,9 +248,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-ink-600">{label}</span>
+      <span className="label-xs mb-1.5 block">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-ink-400">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-xs text-ink-500">{hint}</span>}
     </label>
   );
 }

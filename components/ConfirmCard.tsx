@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ConfidenceBadge, { confidenceBorder } from "./ConfidenceBadge";
+import { IconTrash } from "@/components/ui/icons";
 import type { EstimateResponse, Portion } from "@/lib/estimate/schema";
 import { logEvent, newId } from "@/lib/db";
 import { CURRENCIES, currencyOf, type Currency } from "@/lib/money";
@@ -168,15 +169,15 @@ export default function ConfirmCard({
     result.kind === "grocery" ? num(groceryAmount) != null || ingredients.trim() !== "" : drafts.length > 0;
 
   return (
-    <div className="space-y-4 rise">
-      <p className="text-sm text-ink-600">
+    <div className="stagger space-y-4">
+      <p className="px-1 text-sm leading-relaxed text-ink-500">
         {result.kind === "grocery"
           ? "买菜只记花销,不记营养。确认或修改后保存。"
           : "点任意字段可修改。区间是刻意的:估不准就宽一点,不假装精确。"}
       </p>
 
       {result.kind === "grocery" ? (
-        <div className="card space-y-3 p-4">
+        <div className="card space-y-3.5 p-4">
           <Row label="商家">
             <input
               value={groceryMerchant}
@@ -189,7 +190,7 @@ export default function ConfirmCard({
               inputMode="decimal"
               value={groceryAmount}
               onChange={(e) => { setGroceryAmount(e.target.value); setGroceryCorrected(true); }}
-              className="input-base"
+              className="input-base num"
               data-testid="grocery-amount"
             />
           </Row>
@@ -198,23 +199,23 @@ export default function ConfirmCard({
               rows={5}
               value={ingredients}
               onChange={(e) => { setIngredients(e.target.value); setGroceryCorrected(true); }}
-              className="input-base"
+              className="input-base leading-relaxed"
             />
           </Row>
         </div>
       ) : (
         drafts.map((d) => (
-          <div key={d.key} className={`card space-y-3 p-4 ${confidenceBorder(d.confidence)}`} data-testid="confirm-item">
+          <div key={d.key} className={`card space-y-3.5 p-4 ${confidenceBorder(d.confidence)}`} data-testid="confirm-item">
             <div className="flex items-start justify-between gap-2">
               <input
                 value={d.meal_name}
                 onChange={(e) => edit(d.key, "meal_name", e.target.value)}
-                className="w-full rounded-lg px-1 text-lg font-semibold outline-none focus:bg-ink-100"
+                className="-mx-1.5 w-full rounded-xl px-1.5 py-0.5 text-xl font-semibold tracking-tight outline-none transition-colors focus:bg-ink-50"
                 aria-label="餐食名"
               />
               {drafts.length > 1 && (
-                <button onClick={() => remove(d.key)} className="shrink-0 text-sm text-ink-400" aria-label="删除这一项">
-                  删除
+                <button onClick={() => remove(d.key)} className="press flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-500" aria-label="删除这一项">
+                  <IconTrash className="h-4 w-4" />
                 </button>
               )}
             </div>
@@ -222,17 +223,17 @@ export default function ConfirmCard({
 
             {/* Portion follow-up: one tap rescales both ranges. */}
             <div
-              className={`rounded-xl p-3 ${d.portion?.unsure ? "bg-dining-100" : "bg-ink-100"}`}
+              className={`rounded-2xl p-3 ${d.portion?.unsure ? "bg-warn-50 shadow-[inset_0_0_0_1px_rgb(148_69_15/0.14)]" : "bg-ink-50"}`}
               data-testid="portion-chips"
             >
-              <p className={`text-xs ${d.portion?.unsure ? "font-medium text-dining-700" : "text-ink-600"}`}>
+              <p className={`text-xs leading-relaxed ${d.portion?.unsure ? "font-medium text-warn-700" : "text-ink-600"}`}>
                 {d.portion
                   ? d.portion.unsure
                     ? `份量是看图猜的,按 ${fmtQty(d.portion.assumed)} ${d.portion.unit}估。实际吃了多少?`
                     : `按 ${fmtQty(d.portion.assumed)} ${d.portion.unit}算。吃得不一样就点一下:`
                   : "份量不一样就点一下:"}
               </p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex gap-1.5">
                 {FACTORS.map((f) => {
                   const active = d.factor === f;
                   const label = d.portion
@@ -244,8 +245,8 @@ export default function ConfirmCard({
                       type="button"
                       onClick={() => setFactor(d.key, f)}
                       aria-pressed={active}
-                      className={`flex-1 rounded-lg py-1.5 text-sm transition ${
-                        active ? "bg-ink-900 font-semibold text-white" : "bg-white text-ink-600"
+                      className={`press num flex-1 rounded-xl py-2 text-sm ${
+                        active ? "bg-ink-900 font-semibold text-white shadow-[0_8px_16px_-10px_rgb(19_21_19/0.7)]" : "bg-white text-ink-600 shadow-[inset_0_0_0_1px_rgb(19_21_19/0.07)]"
                       }`}
                     >
                       {label}
@@ -261,7 +262,7 @@ export default function ConfirmCard({
                 value={d.amount}
                 onChange={(e) => edit(d.key, "amount", e.target.value)}
                 placeholder="没有价格就留空"
-                className="input-base"
+                className="input-base num"
                 aria-label="金额"
               />
             </Row>
@@ -275,10 +276,10 @@ export default function ConfirmCard({
             </div>
             <Row label="依据">
               <textarea
-                rows={2}
+                rows={3}
                 value={d.basis}
                 onChange={(e) => edit(d.key, "basis", e.target.value)}
-                className="input-base text-sm"
+                className="input-base text-sm leading-relaxed"
                 aria-label="依据"
               />
             </Row>
@@ -286,7 +287,8 @@ export default function ConfirmCard({
         ))
       )}
 
-      <div className="flex gap-3">
+      {/* The two actions stay in reach above the dock however long the list is. */}
+      <div className="glass sticky bottom-[calc(var(--dock-h)+1.6rem+env(safe-area-inset-bottom))] z-10 flex gap-2.5 rounded-[1.4rem] p-2">
         <button onClick={onCancel} className="btn-secondary flex-1 py-3">
           取消
         </button>
@@ -301,7 +303,7 @@ export default function ConfirmCard({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="label-xs mb-1 block">{label}</span>
+      <span className="label-xs mb-1.5 block">{label}</span>
       {children}
     </label>
   );
@@ -312,9 +314,9 @@ function RangeInput({
 }: { low: string; high: string; onLow: (v: string) => void; onHigh: (v: string) => void }) {
   return (
     <div className="flex items-center gap-1">
-      <input inputMode="numeric" value={low} onChange={(e) => onLow(e.target.value)} className="input-base text-center" aria-label="下限" />
-      <span className="text-ink-400">–</span>
-      <input inputMode="numeric" value={high} onChange={(e) => onHigh(e.target.value)} className="input-base text-center" aria-label="上限" />
+      <input inputMode="numeric" value={low} onChange={(e) => onLow(e.target.value)} className="input-base num px-1 text-center" aria-label="下限" />
+      <span className="text-ink-300">–</span>
+      <input inputMode="numeric" value={high} onChange={(e) => onHigh(e.target.value)} className="input-base num px-1 text-center" aria-label="上限" />
     </div>
   );
 }
